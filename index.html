@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Von Neumann Processor Simulator — Industrial Quality Control</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #d8dee6;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accept: #16a34a;
+      --reject: #dc2626;
+      --pc-hi: #fef08a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    header {
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 17px; font-weight: 600; }
+    .toolbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button, select {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    button:hover { opacity: 0.92; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+      padding: 12px 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .qc-banner {
+      text-align: center;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .qc-banner.accept { background: var(--accept); color: #fff; }
+    .qc-banner.reject { background: var(--reject); color: #fff; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-row input[type="range"] { width: 100%; }
+    .reg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+    .reg-box {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      background: #f9fafb;
+    }
+    .flags { display: flex; gap: 8px; }
+    .flag {
+      flex: 1;
+      text-align: center;
+      padding: 6px;
+      border-radius: 5px;
+      background: #e5e7eb;
+      font-family: Consolas, monospace;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .flag.on { background: #bbf7d0; color: #14532d; }
+    .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tab-btn { font-size: 12px; padding: 5px 10px; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab-panel { display: none; max-height: 360px; overflow: auto; }
+    .tab-panel.active { display: block; }
+    table { width: 100%; border-collapse: collapse; font-family: Consolas, monospace; font-size: 12px; }
+    th, td { border: 1px solid var(--border); padding: 4px 6px; text-align: center; }
+    th { background: #f1f5f9; position: sticky; top: 0; }
+    tr.pc-row { background: var(--pc-hi); }
+    textarea {
+      width: 100%;
+      min-height: 240px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      resize: vertical;
+    }
+    .log {
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px;
+      border-radius: 6px;
+      max-height: 150px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+    .status {
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Von Neumann Processor Simulator — Industrial Quality Control</h1>
+    <span style="font-size:12px;color:#cbd5e1;">Live Interactive Output (Phone &amp; Laptop Ready)</span>
+  </header>
+
+  <div class="toolbar">
+    <button class="primary" onclick="assembleAndLoad()">Assemble &amp; Load</button>
+    <button onclick="stepOnce()">Step</button>
+    <button id="runBtn" onclick="toggleRun()">Run</button>
+    <button onclick="resetCPU()">Reset</button>
+    <label style="font-size:12px;">Speed:
+      <input id="speedSlider" type="range" min="50" max="1000" value="250" oninput="document.getElementById('speedVal').textContent=this.value+'ms'">
+      <span id="speedVal">250ms</span>
+    </label>
+    <select id="exampleSelect" onchange="loadExample(this.value)">
+      <option value="qc">Example 4: Quality-Control Demo</option>
+      <option value="count">Example 1: Counting Loop</option>
+      <option value="weight">Example 2: Weight Check</option>
+      <option value="sum">Example 3: Sum of Array</option>
+    </select>
+  </div>
+
+  <div class="grid">
+    <!-- Industrial Control Output & Sensors -->
+    <div class="card">
+      <h2>Industrial Quality-Control Output</h2>
+      <div id="qcBanner" class="qc-banner">OUTPUT PORT 2: IDLE</div>
+      <div class="slider-row">
+        <label>Weight Sensor (Port 0): <strong id="weightVal">500 g</strong> (Limit: 450–550 g)</label>
+        <input id="weightSlider" type="range" min="300" max="700" value="500" oninput="updateSensors()">
+      </div>
+      <div class="slider-row">
+        <label>Temperature Sensor (Port 1): <strong id="tempVal">25 °C</strong> (Limit: 18–32 °C)</label>
+        <input id="tempSlider" type="range" min="0" max="60" value="25" oninput="updateSensors()">
+      </div>
+      <div class="reg-grid">
+        <div class="reg-box"><span>Instructions:</span><strong id="statInstr">0</strong></div>
+        <div class="reg-box"><span>Total Cycles:</span><strong id="statCycles">0</strong></div>
+        <div class="reg-box"><span>CPI:</span><strong id="statCpi">0.00</strong></div>
+        <div class="reg-box"><span>MIPS (10 MHz):</span><strong id="statMips">0.00</strong></div>
+      </div>
+      <h2>Fetch–Decode–Execute Trace</h2>
+      <div id="cycleLog" class="log">Ready. Click Run or Step.</div>
+    </div>
+
+    <!-- CPU Registers & Flags -->
+    <div class="card">
+      <h2>CPU Registers &amp; Flags</h2>
+      <div class="reg-grid">
+        <div class="reg-box"><span>PC</span><strong id="regPC">0</strong></div>
+        <div class="reg-box"><span>AC</span><strong id="regAC">0</strong></div>
+        <div class="reg-box"><span>MAR</span><strong id="regMAR">0</strong></div>
+        <div class="reg-box"><span>MBR</span><strong id="regMBR">0</strong></div>
+        <div class="reg-box"><span>R0</span><strong id="regR0">0</strong></div>
+        <div class="reg-box"><span>R1</span><strong id="regR1">0</strong></div>
+        <div class="reg-box"><span>R2</span><strong id="regR2">0</strong></div>
+        <div class="reg-box"><span>R3</span><strong id="regR3">0</strong></div>
+      </div>
+      <div class="reg-box" style="font-family:Consolas,monospace;font-size:12px;">
+        <span>IR</span><strong id="regIR">0x00000000 (IDLE)</strong>
+      </div>
+      <div class="flags">
+        <div id="flagZ" class="flag">Zero (Z): 0</div>
+        <div id="flagN" class="flag">Negative (N): 0</div>
+        <div id="flagC" class="flag">Carry (C): 0</div>
+      </div>
+      <h2>Assembly Program</h2>
+      <textarea id="editor"></textarea>
+    </div>
+
+    <!-- Memory, Cache, DMA, Pipeline Tabs -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('mem', this)">RAM</button>
+        <button class="tab-btn" onclick="showTab('cache', this)">Cache (8-Line)</button>
+        <button class="tab-btn" onclick="showTab('dma', this)">Interrupts &amp; DMA</button>
+        <button class="tab-btn" onclick="showTab('pipe', this)">4-Stage Pipeline</button>
+      </div>
+
+      <div id="tab-mem" class="tab-panel active">
+        <table>
+          <thead><tr><th>Addr</th><th>Hex</th><th>Dec</th><th>Asm / Data</th></tr></thead>
+          <tbody id="ramBody"></tbody>
+        </table>
+      </div>
+
+      <div id="tab-cache" class="tab-panel">
+        <div id="cacheStats" style="margin-bottom:8px;font-weight:600;"></div>
+        <table>
+          <thead><tr><th>Line</th><th>Valid</th><th>Tag</th><th>Cached Data</th></tr></thead>
+          <tbody id="cacheBody"></tbody>
+        </table>
+      </div>
+
+      <div id="tab-dma" class="tab-panel">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <button onclick="runIrqDemo()">Run Interrupt I/O (16w)</button>
+          <button onclick="runDmaDemo()">Run DMA Transfer (16w)</button>
+        </div>
+        <table>
+          <thead><tr><th>Method</th><th>Words</th><th>IRQs</th><th>CPU Instructions</th></tr></thead>
+          <tbody id="dmaBody"></tbody>
+        </table>
+      </div>
+
+      <div id="tab-pipe" class="tab-panel">
+        <div id="pipeSummary" style="margin-bottom:8px;font-weight:600;"></div>
+        <div style="overflow:auto;">
+          <table>
+            <thead id="pipeHead"></thead>
+            <tbody id="pipeBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="statusBar" class="status">Ready.</div>
+
+<script>
+const EXAMPLES = {
+  qc: `; Example 4: Industrial Quality-Control Line Demo
+; Weight in [450, 550] g AND Temperature in [18, 32] C -> ACCEPT (1), else REJECT (2)
+
+        IN R0, 0           ; Read Weight from Port 0 into R0
+        CMP R0, weight_min ; Compare against minimum weight (450)
+        JLT reject         ; Reject if underweight
+
+        CMP R0, weight_max ; Compare against maximum weight (550)
+        JGT reject         ; Reject if overweight
+
+        IN R1, 1           ; Read Temperature from Port 1 into R1
+        CMP R1, temp_min   ; Compare against minimum temp (18 C)
+        JLT reject         ; Reject if too cold
+
+        CMP R1, temp_max   ; Compare against maximum temp (32 C)
+        JGT reject         ; Reject if too hot
+
+accept: LOAD AC, #1        ; 1 = ACCEPT
+        OUT AC, 2          ; Send ACCEPT to Output Port 2
+        STORE AC, result   ; Log decision to RAM
+        HALT
+
+reject: LOAD AC, #2        ; 2 = REJECT
+        OUT AC, 2          ; Send REJECT to Output Port 2
+        STORE AC, result   ; Log decision to RAM
+        HALT
+
+        ORG 40
+weight_min: DATA 450
+weight_max: DATA 550
+temp_min:   DATA 18
+temp_max:   DATA 32
+result:     DATA 0`,
+
+  count: `; Example 1: Counting Loop
+        LOAD R0, #0
+        LOAD R1, #10
+loop:   ADD R0, #1
+        STORE R0, 50
+        CMP R0, R1
+        JLT loop
+        LOAD AC, R0
+        HALT`,
+
+  weight: `; Example 2: Weight Check
+        IN R0, 0
+        CMP R0, #450
+        JLT reject
+        CMP R0, #550
+        JGT reject
+accept: LOAD AC, #1
+        OUT AC, 2
+        HALT
+reject: LOAD AC, #2
+        OUT AC, 2
+        HALT`,
+
+  sum: `; Example 3: Sum of an Array
+        LOAD R0, #20
+        LOAD R1, #5
+        LOAD R2, #0
+loop:   LOAD R3, [R0]
+        ADD R2, R3
+        ADD R0, #1
+        SUB R1, #1
+        CMP R1, #0
+        JGT loop
+        STORE R2, 60
+        LOAD AC, R2
+        HALT
+        ORG 20
+arr:    DATA 12, 25, 8, 15, 40`
+};
+
+const OPS = { HALT:0, LOAD:1, STORE:2, ADD:3, SUB:4, AND:5, OR:6, CMP:7, JMP:8, JLT:9, JGT:10, JEQ:11, IN:12, OUT:13 };
+const OP_NAMES = Object.fromEntries(Object.entries(OPS).map(([k,v])=>[v,k]));
+const REGS = { R0:0, R1:1, R2:2, R3:3, AC:15 };
+const REG_NAMES = { 0:'R0', 1:'R1', 2:'R2', 3:'R3', 15:'AC' };
+
+let ram = new Array(256).fill(0);
+let cache = Array.from({length:8}, ()=>({valid:false, tag:0, data:0}));
+let cacheHits = 0, cacheMisses = 0;
+let sourceMap = {};
+let cpu = { pc:0, ir:0, mar:0, mbr:0, ac:0, gpr:[0,0,0,0], z:false, n:false, c:false, halted:false, instrs:0, cycles:0, history:[], log:[] };
+let port2 = 0, runTimer = null;
+let dmaStats = { irq: null, dma: null };
+
+function encode(op, reg, mode, operand) {
+  return (((op & 0xFF) << 24) | ((reg & 0xF) << 20) | ((mode & 0xF) << 16) | (operand & 0xFFFF)) >>> 0;
+}
+function decode(w) {
+  const op = (w >>> 24) & 0xFF, reg = (w >>> 20) & 0xF, mode = (w >>> 16) & 0xF;
+  let operand = w & 0xFFFF;
+  if (mode === 1 && (operand & 0x8000)) operand -= 0x10000;
+  return { op, mnemonic: OP_NAMES[op] || '?', reg, mode, operand };
+}
+
+function assemble(src) {
+  const lines = src.split(/\r?\n/), labels = {}, items = [];
+  let addr = 0;
+  for (let i = 0; i < lines.length; i++) {
+    let clean = lines[i].split(';')[0].trim();
+    if (!clean) continue;
+    while (clean.includes(':')) {
+      const idx = clean.indexOf(':');
+      const lbl = clean.slice(0, idx).trim().toUpperCase();
+      labels[lbl] = addr;
+      clean = clean.slice(idx + 1).trim();
+    }
+    if (!clean) continue;
+    const parts = clean.split(/\s+/);
+    const op = parts[0].toUpperCase();
+    const rest = clean.slice(parts[0].length).trim();
+    const ops = rest ? rest.split(',').map(s=>s.trim()) : [];
+    if (op === 'ORG') { addr = parseInt(ops[0], 0); continue; }
+    if (op === 'DATA' || op === 'WORD') {
+      for (const v of ops) { items.push({addr: addr++, line: i+1, op:'DATA', ops:[v], text:'DATA '+v}); }
+      continue;
+    }
+    if (!(op in OPS)) throw new Error(`Line ${i+1}: Unknown instruction '${op}'`);
+    items.push({addr: addr++, line: i+1, op, ops, text: clean});
+  }
+  const words = {}, smap = {};
+  for (const it of items) {
+    if (it.op === 'DATA') { words[it.addr] = parseInt(it.ops[0], 0); smap[it.addr] = it.text; continue; }
+    const opcode = OPS[it.op];
+    let reg = 15, mode = 0, operand = 0;
+    if (opcode === 0) {
+    } else if ([8,9,10,11].includes(opcode)) {
+      const t = it.ops[0].toUpperCase();
+      operand = (t in labels) ? labels[t] : parseInt(it.ops[0], 0);
+      mode = 2;
+    } else if (opcode === 12 || opcode === 13) {
+      if (it.ops.length === 2) { reg = REGS[it.ops[0].toUpperCase()]; operand = parseInt(it.ops[1], 0); }
+      else { operand = parseInt(it.ops[0], 0); }
+      mode = 1;
+    } else {
+      let srcTok = it.ops[0];
+      if (it.ops.length === 2) { reg = REGS[it.ops[0].toUpperCase()]; srcTok = it.ops[1]; }
+      const u = srcTok.toUpperCase();
+      if (srcTok.startsWith('#')) { mode = 1; operand = parseInt(srcTok.slice(1), 0); }
+      else if (srcTok.startsWith('[') && srcTok.endsWith(']')) {
+        const inner = srcTok.slice(1,-1).trim().toUpperCase();
+        if (inner in REGS) { mode = 4; operand = REGS[inner]; }
+        else { mode = 2; operand = (inner in labels) ? labels[inner] : parseInt(inner, 0); }
+      } else if (u in REGS) { mode = 3; operand = REGS[u]; }
+      else if (u in labels) { mode = 2; operand = labels[u]; }
+      else { mode = 2; operand = parseInt(srcTok, 0); }
+    }
+    words[it.addr] = encode(opcode, reg, mode, operand);
+    smap[it.addr] = it.text;
+  }
+  return { words, smap };
+}
+
+function readRam(addr) {
+  const idx = addr % 8, tag = Math.floor(addr / 8);
+  const line = cache[idx];
+  if (line.valid && line.tag === tag) { cacheHits++; return line.data; }
+  cacheMisses++;
+  const data = ram[addr];
+  cache[idx] = { valid: true, tag, data };
+  return data;
+}
+function writeRam(addr, val) {
+  const idx = addr % 8, tag = Math.floor(addr / 8);
+  const line = cache[idx];
+  if (line.valid && line.tag === tag) cacheHits++; else cacheMisses++;
+  ram[addr] = val;
+  cache[idx] = { valid: true, tag, data: val };
+}
+function getReg(r) { return r === 15 ? cpu.ac : cpu.gpr[r]; }
+function setReg(r, v) { if (r === 15) cpu.ac = v; else cpu.gpr[r] = v; }
+
+function assembleAndLoad() {
+  stopRun();
+  try {
+    const res = assemble(document.getElementById('editor').value);
+    ram.fill(0);
+    for (const [a, w] of Object.entries(res.words)) ram[Number(a)] = w;
+    sourceMap = res.smap;
+    resetStateOnly();
+    setStatus(`Assembled ${Object.keys(res.words).length} words. Ready at PC=0.`);
+    render();
+  } catch (e) {
+    alert(e.message);
+    setStatus(e.message);
+  }
+}
+
+function resetStateOnly() {
+  cache = Array.from({length:8}, ()=>({valid:false, tag:0, data:0}));
+  cacheHits = 0; cacheMisses = 0;
+  cpu = { pc:0, ir:0, mar:0, mbr:0, ac:0, gpr:[0,0,0,0], z:false, n:false, c:false, halted:false, instrs:0, cycles:0, history:[], log:[] };
+  port2 = 0;
+}
+
+function resetCPU() {
+  stopRun();
+  assembleAndLoad();
+}
+
+function stepOnce() {
+  if (cpu.halted) { setStatus('CPU is HALTED. Click Reset to run again.'); return; }
+  const pc = cpu.pc;
+  cpu.mar = pc;
+  cpu.mbr = readRam(pc);
+  cpu.ir = cpu.mbr;
+  cpu.pc = pc + 1;
+
+  const d = decode(cpu.ir);
+  const rname = REG_NAMES[d.reg] || 'AC';
+  let cyc = 4, branch = false, dest = null, srcs = [];
+  if (d.mode === 3 || d.mode === 4) srcs.push(REG_NAMES[d.operand]);
+  if ([3,4,5,6,7,2,13].includes(d.op) && !srcs.includes(rname)) srcs.push(rname);
+  if ([1,3,4,5,6,12].includes(d.op)) dest = rname;
+
+  const readOp = () => {
+    if (d.mode === 1) return d.operand;
+    if (d.mode === 3) return getReg(d.operand);
+    cpu.mar = d.mode === 4 ? getReg(d.operand) : d.operand;
+    cyc++;
+    cpu.mbr = readRam(cpu.mar);
+    return cpu.mbr;
+  };
+
+  let note = '';
+  if (d.op === 0) { cpu.halted = true; note = 'HALT'; }
+  else if (d.op === 1) { const v = readOp(); setReg(d.reg, v); note = `${rname} <- ${v}`; }
+  else if (d.op === 2) {
+    const v = getReg(d.reg);
+    cpu.mar = d.mode === 4 ? getReg(d.operand) : d.operand;
+    cpu.mbr = v; cyc++; writeRam(cpu.mar, v);
+    note = `RAM[${cpu.mar}] <- ${v}`;
+  } else if ([3,4,5,6,7].includes(d.op)) {
+    const a = getReg(d.reg), b = readOp();
+    let res = 0;
+    if (d.op === 3) { res = a + b; cpu.c = false; }
+    else if (d.op === 4 || d.op === 7) { res = a - b; cpu.c = a < b; }
+    else if (d.op === 5) { res = a & b; cpu.c = false; }
+    else if (d.op === 6) { res = a | b; cpu.c = false; }
+    cpu.z = res === 0; cpu.n = res < 0;
+    if (d.op !== 7) setReg(d.reg, res);
+    note = `${d.mnemonic} ${a}, ${b} (Z=${+cpu.z} N=${+cpu.n})`;
+  } else if (d.op === 8) { cpu.pc = d.operand; branch = true; note = `JMP -> ${cpu.pc}`; }
+  else if (d.op === 9) { if (cpu.n) { cpu.pc = d.operand; branch = true; } note = `JLT ${branch?'taken':'not taken'}`; }
+  else if (d.op === 10) { if (!cpu.z && !cpu.n) { cpu.pc = d.operand; branch = true; } note = `JGT ${branch?'taken':'not taken'}`; }
+  else if (d.op === 11) { if (cpu.z) { cpu.pc = d.operand; branch = true; } note = `JEQ ${branch?'taken':'not taken'}`; }
+  else if (d.op === 12) {
+    const v = d.operand === 0 ? +document.getElementById('weightSlider').value : +document.getElementById('tempSlider').value;
+    setReg(d.reg, v); cyc++; note = `${rname} <- IN(${d.operand})=${v}`;
+  } else if (d.op === 13) {
+    port2 = getReg(d.reg); cyc++; note = `OUT(${d.operand}) <- ${port2}`;
+  }
+
+  cpu.instrs++; cpu.cycles += cyc;
+  cpu.log.push(`[${String(cpu.instrs).padStart(2,'0')}] PC=${pc}: ${d.mnemonic} -> ${note}`);
+  cpu.history.push({ step: cpu.instrs, pc, text: sourceMap[pc] || d.mnemonic, dest, srcs, branch });
+  render();
+  if (cpu.halted) { stopRun(); setStatus(`HALT after ${cpu.instrs} instructions.`); }
+}
+
+function toggleRun() {
+  if (runTimer) { stopRun(); return; }
+  if (cpu.halted) resetCPU();
+  document.getElementById('runBtn').textContent = 'Pause';
+  const tick = () => {
+    if (cpu.halted) { stopRun(); return; }
+    stepOnce();
+    if (!cpu.halted) runTimer = setTimeout(tick, +document.getElementById('speedSlider').value);
+  };
+  tick();
+}
+function stopRun() {
+  if (runTimer) { clearTimeout(runTimer); runTimer = null; }
+  document.getElementById('runBtn').textContent = 'Run';
+}
+
+function updateSensors() {
+  document.getElementById('weightVal').textContent = document.getElementById('weightSlider').value + ' g';
+  document.getElementById('tempVal').textContent = document.getElementById('tempSlider').value + ' °C';
+}
+function loadExample(key) {
+  document.getElementById('editor').value = EXAMPLES[key];
+  assembleAndLoad();
+}
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+function setStatus(msg) { document.getElementById('statusBar').textContent = msg; }
+
+function runIrqDemo() {
+  for (let i=0; i<16; i++) writeRam(224+i, +document.getElementById('weightSlider').value + i);
+  dmaStats.irq = { method:'Interrupt-Driven I/O', words:16, irqs:16, instrs:80 };
+  render();
+}
+function runDmaDemo() {
+  for (let i=0; i<16; i++) ram[224+i] = +document.getElementById('weightSlider').value + i;
+  dmaStats.dma = { method:'DMA Transfer', words:16, irqs:1, instrs:5 };
+  render();
+}
+
+function render() {
+  document.getElementById('regPC').textContent = cpu.pc;
+  document.getElementById('regMAR').textContent = cpu.mar;
+  document.getElementById('regMBR').textContent = cpu.mbr;
+  document.getElementById('regAC').textContent = cpu.ac;
+  for (let i=0;i<4;i++) document.getElementById('regR'+i).textContent = cpu.gpr[i];
+  const dec = decode(cpu.ir);
+  document.getElementById('regIR').textContent = cpu.instrs ? `0x${cpu.ir.toString(16).padStart(8,'0').toUpperCase()} (${dec.mnemonic})` : '0x00000000 (IDLE)';
+
+  const setFlag = (id, lbl, val) => {
+    const el = document.getElementById(id);
+    el.textContent = `${lbl}: ${val?1:0}`;
+    el.className = 'flag' + (val ? ' on' : '');
+  };
+  setFlag('flagZ', 'Zero (Z)', cpu.z);
+  setFlag('flagN', 'Negative (N)', cpu.n);
+  setFlag('flagC', 'Carry (C)', cpu.c);
+
+  const cpi = cpu.instrs ? (cpu.cycles / cpu.instrs) : 0;
+  const mips = cpi ? (10 / cpi) : 0;
+  document.getElementById('statInstr').textContent = cpu.instrs;
+  document.getElementById('statCycles').textContent = cpu.cycles;
+  document.getElementById('statCpi').textContent = cpi.toFixed(2);
+  document.getElementById('statMips').textContent = mips.toFixed(2);
+
+  const banner = document.getElementById('qcBanner');
+  if (port2 === 1) { banner.textContent = 'OUTPUT PORT 2: ACCEPT (1)'; banner.className = 'qc-banner accept'; }
+  else if (port2 === 2) { banner.textContent = 'OUTPUT PORT 2: REJECT (2)'; banner.className = 'qc-banner reject'; }
+  else { banner.textContent = 'OUTPUT PORT 2: IDLE'; banner.className = 'qc-banner'; }
+
+  document.getElementById('cycleLog').textContent = cpu.log.length ? cpu.log.join('\n') : 'Ready. Click Run or Step.';
+
+  const ramBody = document.getElementById('ramBody');
+  ramBody.innerHTML = '';
+  for (let a=0; a<64; a++) {
+    const tr = document.createElement('tr');
+    if (a === cpu.pc && !cpu.halted) tr.className = 'pc-row';
+    tr.innerHTML = `<td>${String(a).padStart(3,'0')}</td><td>0x${(ram[a]>>>0).toString(16).padStart(8,'0').toUpperCase()}</td><td>${ram[a]}</td><td style="text-align:left">${sourceMap[a]||''}</td>`;
+    ramBody.appendChild(tr);
+  }
+
+  const total = cacheHits + cacheMisses;
+  const hr = total ? (cacheHits/total)*100 : 0;
+  const mr = total ? (cacheMisses/total) : 0;
+  const amat = 1 + mr * 10;
+  document.getElementById('cacheStats').textContent = `Hits: ${cacheHits} | Misses: ${cacheMisses} | Hit Rate: ${hr.toFixed(1)}% | AMAT: ${amat.toFixed(2)} cycles`;
+  document.getElementById('cacheBody').innerHTML = cache.map((l,i)=>`<tr><td>${i}</td><td>${l.valid?'Yes':'No'}</td><td>${l.valid?l.tag:'-'}</td><td>${l.valid?l.data:'-'}</td></tr>`).join('');
+
+  const dmaRows = [dmaStats.irq, dmaStats.dma].filter(Boolean);
+  document.getElementById('dmaBody').innerHTML = dmaRows.map(r=>`<tr><td>${r.method}</td><td>${r.words}</td><td>${r.irqs}</td><td>${r.instrs}</td></tr>`).join('');
+
+  // Pipeline
+  let prevIf=0, prevEx=0, prevDest=null, prevBr=false, maxC=0;
+  const prow = cpu.history.map(h => {
+    let ifC = prevIf + 1;
+    if (prevBr) ifC += Math.max(0, (prevEx + 1) - ifC);
+    const idC = ifC + 1;
+    const stall = (prevDest && h.srcs.includes(prevDest)) ? 1 : 0;
+    const exC = idC + 1 + stall, wbC = exC + 1;
+    maxC = Math.max(maxC, wbC);
+    const st = { [ifC]:'IF', [idC]:'ID', [exC]:'EX', [wbC]:'WB' };
+    if (stall) st[idC+1] = 'STALL';
+    prevIf = ifC; prevEx = exC; prevDest = h.dest; prevBr = h.branch;
+    return { label: `[${h.pc}] ${h.text}`, st };
+  });
+  const nonPipe = cpu.history.length * 4;
+  const spd = maxC ? (nonPipe / maxC) : 0;
+  document.getElementById('pipeSummary').textContent = `Non-Pipelined: ${nonPipe} cyc | Pipelined: ${maxC} cyc | Speedup: ${spd.toFixed(2)}x`;
+  if (prow.length) {
+    const cols = Math.min(maxC, 40);
+    document.getElementById('pipeHead').innerHTML = `<tr><th>Instr</th>${Array.from({length:cols},(_,i)=>`<th>C${i+1}</th>`).join('')}</tr>`;
+    document.getElementById('pipeBody').innerHTML = prow.map(r=>`<tr><td style="text-align:left">${r.label}</td>${Array.from({length:cols},(_,i)=>`<td>${r.st[i+1]||''}</td>`).join('')}</tr>`).join('');
+  } else {
+    document.getElementById('pipeHead').innerHTML = '';
+    document.getElementById('pipeBody').innerHTML = '';
+  }
+}
+
+loadExample('qc');
+</script>
+</body>
+</html>
