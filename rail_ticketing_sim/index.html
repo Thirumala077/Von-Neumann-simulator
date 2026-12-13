@@ -3,132 +3,83 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAILCORE — COA Memory Hierarchy Sim</title>
+  <title>IRCTC-SIM · GMU COA Memory &amp; I/O Testbed</title>
   <style>
     :root {
-      --bg: #f6f5f2;
+      --bg: #f1f5f9;
       --surface: #ffffff;
-      --sidebar: #faf9f6;
-      --border: #e5e2dc;
-      --text: #1c1917;
-      --muted: #78716c;
-      --accent: #b91c1c;
-      --green: #15803d;
-      --amber: #b45309;
-      --blue: #1d4ed8;
+      --sidebar: #0f172a;
+      --sidebar-hover: #1e293b;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       font-size: 13.5px;
       display: flex;
       min-height: 100vh;
     }
-    /* Sidebar */
     aside {
-      width: 235px;
+      width: 245px;
       background: var(--sidebar);
-      border-right: 1px solid var(--border);
+      color: #e2e8f0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       flex-shrink: 0;
     }
-    .brand {
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--border);
-    }
-    .brand-title {
-      font-weight: 800;
-      font-size: 14px;
-      letter-spacing: 0.06em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand-bar { width: 3px; height: 16px; background: var(--accent); border-radius: 2px; }
-    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .nav-group { padding: 12px 10px 4px; }
-    .nav-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-      padding: 0 10px 6px;
-    }
+    .brand { padding: 18px; border-bottom: 1px solid #1e293b; }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.04em; color: #fff; }
+    .brand-sub { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+    .nav-group { padding: 14px 12px 4px; }
+    .nav-label { font-size: 10px; font-weight: 700; color: #64748b; letter-spacing: 0.08em; padding: 0 10px 6px; }
     .nav-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 6px;
+      padding: 9px 12px;
+      border-radius: 7px;
       cursor: pointer;
-      color: #44403c;
+      color: #cbd5e1;
       font-size: 13px;
-      margin-bottom: 2px;
-      border: 1px solid transparent;
+      margin-bottom: 3px;
     }
-    .nav-item:hover { background: #efede8; }
-    .nav-item.active {
-      background: #fff;
-      color: var(--text);
-      font-weight: 600;
-      border-color: var(--border);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; font-weight: 600; }
     .badge {
       font-family: Consolas, monospace;
       font-size: 10.5px;
-      padding: 1px 6px;
+      padding: 2px 6px;
       border-radius: 4px;
-      background: #efede8;
-      color: #57534e;
+      background: rgba(255,255,255,0.14);
+      color: #f8fafc;
     }
-    .sidebar-footer {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      font-size: 11.5px;
-    }
-    .online-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #16a34a;
-      margin-right: 6px;
-    }
+    .sidebar-footer { padding: 14px 16px; border-top: 1px solid #1e293b; font-size: 11.5px; color: #94a3b8; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #10b981; margin-right: 6px; }
 
-    /* Main Content */
-    .main-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 11px 22px;
+      padding: 12px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
-    .crumb { font-size: 12.5px; color: var(--muted); }
-    .crumb strong { color: var(--text); font-weight: 600; }
-    .header-actions { display: flex; align-items: center; gap: 10px; }
-    .pill {
-      font-family: Consolas, monospace;
-      font-size: 12px;
-      padding: 5px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: #faf9f6;
-    }
+    .header-title { font-weight: 700; font-size: 14px; }
+    .header-sub { font-size: 12px; color: var(--muted); }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     button {
       padding: 7px 13px;
       border-radius: 6px;
@@ -136,33 +87,16 @@
       background: #fff;
       color: var(--text);
       font-size: 12.5px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: #f5f4f0; }
-    button.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-    button.primary:hover { background: #991b1b; }
+    button:hover { background: #f8fafc; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: #1e40af; }
 
     .content { padding: 20px 22px; display: none; }
     .content.active { display: block; }
 
-    .page-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 16px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .page-head h1 { margin: 0; font-size: 20px; font-weight: 700; }
-    .page-head p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
-
-    /* KPI Row */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -172,105 +106,79 @@
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 14px 16px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.03);
     }
     .kpi-label { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; }
     .kpi-val { font-size: 22px; font-weight: 700; margin: 6px 0 4px; font-family: Consolas, monospace; }
     .kpi-sub { font-size: 11.5px; color: var(--muted); }
     .c-green { color: var(--green); }
     .c-amber { color: var(--amber); }
+    .c-blue { color: var(--primary); }
 
-    /* Pipeline Path */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 16px;
       margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.03);
     }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 12px;
-      gap: 10px;
-    }
-    .card-title { font-size: 14px; font-weight: 700; margin: 0; }
-    .card-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+    .card-title { font-size: 14.5px; font-weight: 700; margin: 0 0 3px; }
+    .card-sub { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
 
-    .pipeline {
+    .flow {
       display: flex;
       align-items: center;
       gap: 8px;
       overflow-x: auto;
-      padding: 6px 0;
+      padding: 4px 0;
     }
-    .pipe-node {
+    .flow-node {
       flex: 1;
-      min-width: 155px;
-      background: #faf9f6;
+      min-width: 150px;
+      background: #f8fafc;
       border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
       border-radius: 8px;
       padding: 11px 12px;
       cursor: pointer;
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .pipe-node:hover { border-color: var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-    .pipe-tag { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; }
-    .pipe-name { font-size: 14px; font-weight: 700; margin: 3px 0; }
-    .pipe-stat { font-size: 11.5px; color: #57534e; font-family: Consolas, monospace; }
-    .pipe-arrow {
-      font-size: 10.5px;
-      color: var(--muted);
-      text-align: center;
-      font-family: Consolas, monospace;
-      flex-shrink: 0;
-    }
+    .flow-node:hover { background: #eff6ff; border-color: var(--primary); }
+    .flow-tag { font-size: 10px; font-weight: 700; color: var(--primary); letter-spacing: 0.05em; }
+    .flow-name { font-size: 13.5px; font-weight: 700; margin: 3px 0; }
+    .flow-stat { font-size: 11.5px; color: var(--muted); font-family: Consolas, monospace; }
+    .arrow { font-size: 14px; color: var(--muted); font-weight: 700; }
 
-    .two-col {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 980px) {
-      .two-col { grid-template-columns: 1fr; }
-      aside { width: 190px; }
-    }
-    @media (max-width: 720px) {
-      body { flex-direction: column; }
-      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-    }
+    .two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+    @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { body { flex-direction: column; } aside { width: 100%; } }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 7px 8px; text-align: left; }
-    th { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; background: #f8fafc; }
     .mono { font-family: Consolas, monospace; }
-    .op-pill {
+    .pill {
       display: inline-block;
       padding: 2px 7px;
       border-radius: 4px;
       font-family: Consolas, monospace;
       font-size: 11px;
-      background: #f5f4f0;
-      border: 1px solid var(--border);
+      background: #eff6ff;
+      color: #1e40af;
     }
-    .op-pill.book { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+    .pill.write { background: #fef3c7; color: #92400e; }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
     .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     .field select, .field input {
-      width: 100%;
-      padding: 7px 9px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 13px;
-      background: #fff;
+      width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: #fff;
     }
   </style>
 </head>
@@ -278,374 +186,320 @@
   <aside>
     <div>
       <div class="brand">
-        <div class="brand-title"><span class="brand-bar"></span>RAILCORE</div>
-        <div class="brand-sub">COA Memory Hierarchy Sim</div>
+        <div class="brand-title">IRCTC-SIM · GMU</div>
+        <div class="brand-sub">UE25CS2302 · Memory &amp; I/O Testbed</div>
       </div>
 
       <div class="nav-group">
-        <div class="nav-label">SYSTEM</div>
-        <div class="nav-item active" onclick="showPage('overview', this)"><span>01 Overview</span></div>
-        <div class="nav-item" onclick="showPage('workload', this)"><span>02 Railway Workload</span><span id="navTraceBadge" class="badge">256</span></div>
+        <div class="nav-label">SIMULATION</div>
+        <div class="nav-item active" onclick="showPage('dashboard', this)"><span>Dashboard</span></div>
+        <div class="nav-item" onclick="showPage('workload', this)"><span>Booking Trace</span><span id="navTraceBadge" class="badge">500</span></div>
       </div>
 
       <div class="nav-group">
-        <div class="nav-label">MEMORY &amp; COMPUTE</div>
-        <div class="nav-item" onclick="showPage('cache', this)"><span>03 Cache Memory</span><span id="navCacheBadge" class="badge">57%</span></div>
-        <div class="nav-item" onclick="showPage('vm', this)"><span>04 Virtual Memory</span><span id="navVmBadge" class="badge">7 PF</span></div>
-        <div class="nav-item" onclick="showPage('alu', this)"><span>05 Arithmetic Unit</span></div>
+        <div class="nav-label">SUBSYSTEMS</div>
+        <div class="nav-item" onclick="showPage('cache', this)"><span>L1 / L2 Cache</span><span id="navCacheBadge" class="badge">0%</span></div>
+        <div class="nav-item" onclick="showPage('vm', this)"><span>Virtual Memory</span><span id="navVmBadge" class="badge">0 PF</span></div>
+        <div class="nav-item" onclick="showPage('fpu', this)"><span>IEEE 754 Fare FPU</span></div>
+        <div class="nav-item" onclick="showPage('io', this)"><span>PIO / IRQ / DMA</span></div>
       </div>
 
       <div class="nav-group">
-        <div class="nav-label">BUS &amp; TELEMETRY</div>
-        <div class="nav-item" onclick="showPage('io', this)"><span>06 I/O and DMA</span></div>
-        <div class="nav-item" onclick="showPage('analytics', this)"><span>07 Performance Analytics</span></div>
+        <div class="nav-label">EVALUATION</div>
+        <div class="nav-item" onclick="showPage('parallel', this)"><span>Parallel Threads</span></div>
       </div>
     </div>
 
     <div class="sidebar-footer">
-      <div><span class="online-dot"></span><strong>Ticketing Node Online</strong></div>
-      <div id="sideTraceInfo" style="color:var(--muted);margin-top:3px;">Trace: 256 refs (mixed_realist...)</div>
+      <div><span class="dot"></span><strong>Testbed Ready</strong></div>
+      <div id="sideInfo" style="margin-top:4px;">Seed: 42 · 32-bit Addressing</div>
     </div>
   </aside>
 
   <div class="main-wrap">
     <header>
-      <div class="crumb"><strong id="crumbTitle">Overview</strong> &nbsp; Railway Ticketing Server — Memory Hierarchy &amp; System Architecture Telemetry</div>
-      <div class="header-actions">
-        <span id="headerTracePill" class="pill">Trace: 256 refs</span>
-        <button class="primary" onclick="executeFullPipeline()">Execute Full Pipeline</button>
+      <div>
+        <div id="pageTitle" class="header-title">Dashboard — Indian Rail Ticketing Server Simulation</div>
+        <div class="header-sub">GM University · Department of Information Science &amp; Engineering</div>
+      </div>
+      <div class="actions">
+        <button onclick="setPreset('normal')">Normal Load</button>
+        <button onclick="setPreset('peak')">Tatkal Peak</button>
+        <button class="primary" onclick="runAll()">Run Simulation</button>
       </div>
     </header>
 
-    <!-- 01 OVERVIEW -->
-    <div id="page-overview" class="content active">
-      <div class="page-head">
-        <div>
-          <h1>System Architecture Overview</h1>
-          <p>Live hardware telemetry across booking trace, MMU, L1/L2 SRAM caches, IEEE 754 FPU, and DMA subsystem.</p>
-        </div>
-        <button onclick="loadTatkalRush()">Load Tatkal Rush Trace</button>
-      </div>
-
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="content active">
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-label">ACTIVE TRACE</div>
-          <div id="kpiTrace" class="kpi-val">256</div>
-          <div id="kpiTraceSub" class="kpi-sub">mixed realistic (75% locality)</div>
+          <div class="kpi-label">BOOKING TRACE</div>
+          <div id="kpiTrace" class="kpi-val c-blue">500</div>
+          <div id="kpiTraceSub" class="kpi-sub">Tatkal Peak · 72% hot trains</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">L1 / GLOBAL HIT &amp; AMAT</div>
-          <div id="kpiCache" class="kpi-val c-green">0.0% / 0.0%</div>
-          <div id="kpiAmat" class="kpi-sub">AMAT: 0.00 cycles</div>
+          <div class="kpi-label">L1 HIT / AMAT / CPI</div>
+          <div id="kpiCache" class="kpi-val c-green">0.0%</div>
+          <div id="kpiAmat" class="kpi-sub">AMAT: 0.00 cyc · CPI: 0.00</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">TLB HIT / PAGE FAULTS</div>
+          <div class="kpi-label">TLB HIT &amp; PAGE FAULTS</div>
           <div id="kpiVm" class="kpi-val c-amber">0.0% / 0 PF</div>
-          <div id="kpiEat" class="kpi-sub">EAT: 0 cycles</div>
+          <div id="kpiEat" class="kpi-sub">VM EAT: 0 cycles</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">DMA CPU AVAILABILITY</div>
-          <div id="kpiDma" class="kpi-val c-green">DMA 98.7% Free</div>
-          <div id="kpiDmaSub" class="kpi-sub">PIO: 0% free | IRQ: 56.0% free</div>
+          <div class="kpi-label">DMA CPU SAVINGS (4 KB)</div>
+          <div id="kpiDma" class="kpi-val c-green">98.71%</div>
+          <div class="kpi-sub">1,324 cyc vs 102,400 cyc (PIO)</div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Railway Server Memory &amp; Execution Path</h2>
-            <p class="card-sub">Select any architectural block to open its interactive simulator</p>
+        <div class="card-title">Server Memory &amp; I/O Execution Pipeline</div>
+        <div class="card-sub">Click any subsystem block below to inspect or tune its parameters</div>
+        <div class="flow">
+          <div class="flow-node" onclick="navTo('workload')">
+            <div class="flow-tag">STEP 1 · TRACE</div>
+            <div class="flow-name">Booking Stream</div>
+            <div id="flowTrace" class="flow-stat">500 accesses</div>
           </div>
-          <span class="pill">32-bit VA / PA Bus</span>
-        </div>
-        <div class="pipeline">
-          <div class="pipe-node" onclick="navTo('workload')">
-            <div class="pipe-tag">02 · REQUEST STREAM</div>
-            <div class="pipe-name">Booking Core</div>
-            <div id="pipeWorkload" class="pipe-stat">256 memory refs</div>
+          <div class="arrow">→</div>
+          <div class="flow-node" onclick="navTo('vm')">
+            <div class="flow-tag">STEP 2 · MMU</div>
+            <div class="flow-name">TLB + Page Table</div>
+            <div id="flowVm" class="flow-stat">TLB 0% · 0 PF</div>
           </div>
-          <div class="pipe-arrow">VA<br>→<br>FPU</div>
-          <div class="pipe-node" onclick="navTo('alu')">
-            <div class="pipe-tag">05 · IEEE 754 ALU</div>
-            <div class="pipe-name">Fare Unit</div>
-            <div id="pipeFare" class="pipe-stat">₹1681.43 (FP32)</div>
+          <div class="arrow">→</div>
+          <div class="flow-node" onclick="navTo('cache')">
+            <div class="flow-tag">STEP 3 · SRAM</div>
+            <div class="flow-name">L1 + Shared L2</div>
+            <div id="flowCache" class="flow-stat">AMAT 0.00 cyc</div>
           </div>
-          <div class="pipe-arrow">VPN<br>→<br>MMU</div>
-          <div class="pipe-node" onclick="navTo('vm')">
-            <div class="pipe-tag">04 · TLB + PT</div>
-            <div class="pipe-name">Virtual Memory</div>
-            <div id="pipeVm" class="pipe-stat">TLB 0% · 0 Faults</div>
+          <div class="arrow">→</div>
+          <div class="flow-node" onclick="navTo('fpu')">
+            <div class="flow-tag">STEP 4 · IEEE 754</div>
+            <div class="flow-name">Fare &amp; Tax FPU</div>
+            <div id="flowFpu" class="flow-stat">₹1681.43 (FP32)</div>
           </div>
-          <div class="pipe-arrow">PA<br>→<br>SRAM</div>
-          <div class="pipe-node" onclick="navTo('cache')">
-            <div class="pipe-tag">03 · L1 / L2</div>
-            <div class="pipe-name">Cache Hierarchy</div>
-            <div id="pipeCache" class="pipe-stat">AMAT 0 cyc (0% hit)</div>
-          </div>
-          <div class="pipe-arrow">BUS<br>→<br>DMA</div>
-          <div class="pipe-node" onclick="navTo('io')">
-            <div class="pipe-tag">06 · NVME / NIC</div>
-            <div class="pipe-name">I/O &amp; DMA</div>
-            <div id="pipeIo" class="pipe-stat">DMA 98.7% CPU free</div>
+          <div class="arrow">→</div>
+          <div class="flow-node" onclick="navTo('io')">
+            <div class="flow-tag">STEP 5 · BUS</div>
+            <div class="flow-name">DMA Storage I/O</div>
+            <div id="flowIo" class="flow-stat">98.71% CPU saved</div>
           </div>
         </div>
       </div>
 
       <div class="two-col">
         <div class="card">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title">Cumulative Cache Hit Ratio &amp; Miss Rate Progression</h2>
-              <p class="card-sub">Real-time convergence across the active booking trace</p>
-            </div>
-            <button onclick="navTo('analytics')">Analytics →</button>
-          </div>
-          <div id="progressionChart"></div>
+          <div class="card-title">Recent Synthetic Booking Requests</div>
+          <div class="card-sub">First 10 memory references generated from the seeded workload</div>
+          <table>
+            <thead><tr><th>#</th><th>Operation</th><th>Train</th><th>Virtual Addr</th></tr></thead>
+            <tbody id="recentBody"></tbody>
+          </table>
         </div>
 
         <div class="card">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title">Recent Memory Trace Dispatch</h2>
-              <p class="card-sub">First 12 virtual memory operations in current trace</p>
-            </div>
-            <button onclick="navTo('workload')">Workload →</button>
-          </div>
+          <div class="card-title">Multi-Thread Scaling (Amdahl vs Shared L2)</div>
+          <div class="card-sub">Throughput speed-up with private L1 and shared L2 contention</div>
           <table>
-            <thead><tr><th>#</th><th>OP</th><th>TRAIN</th><th>VIRTUAL ADDR</th></tr></thead>
-            <tbody id="recentTraceBody"></tbody>
+            <thead><tr><th>Threads</th><th>Ideal (f=0.9)</th><th>Simulated</th><th>Efficiency</th></tr></thead>
+            <tbody id="dashParallelBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- 02 WORKLOAD -->
+    <!-- BOOKING TRACE -->
     <div id="page-workload" class="content">
-      <div class="page-head">
-        <div><h1>Railway Workload Generator</h1><p>Configure normal or Tatkal peak booking windows with seeded Zipf-like train popularity.</p></div>
-        <button class="primary" onclick="executeFullPipeline()">Apply &amp; Run</button>
+      <div class="card">
+        <div class="card-title">Booking Workload Configuration</div>
+        <div class="card-sub">Synthetic Zipf-skewed train popularity, sequential seat-map bursts, and repeated PNR queries</div>
+        <div class="form-grid">
+          <div class="field"><label>Window Mode</label><select id="wlMode"><option value="peak" selected>Tatkal Peak</option><option value="normal">Normal Window</option></select></div>
+          <div class="field"><label>Trace Length</label><select id="wlLen"><option value="500" selected>500 refs</option><option value="2000">2,000 refs</option><option value="10000">10,000 refs</option><option value="50000">50,000 refs</option></select></div>
+          <div class="field"><label>Hot-Train Share</label><select id="wlHot"><option value="0.72" selected>72% (Peak)</option><option value="0.45">45% (Medium)</option><option value="0.25">25% (Normal)</option></select></div>
+          <div class="field"><label>Threads</label><select id="wlThreads"><option value="1" selected>1 Thread</option><option value="2">2 Threads</option><option value="4">4 Threads</option><option value="8">8 Threads</option></select></div>
+        </div>
+        <button class="primary" onclick="runAll()">Regenerate &amp; Simulate</button>
       </div>
       <div class="card">
-        <div class="form-grid">
-          <div class="field"><label>Booking Window</label><select id="wlMode"><option value="peak">Tatkal Peak Rush</option><option value="normal">Normal Window</option></select></div>
-          <div class="field"><label>Trace Length</label><select id="wlLen"><option value="256" selected>256 refs</option><option value="1024">1,024 refs</option><option value="4096">4,096 refs</option><option value="10000">10,000 refs</option></select></div>
-          <div class="field"><label>Hot-Train Share</label><select id="wlHot"><option value="0.72" selected>72% (Zipf Skew)</option><option value="0.50">50% (Moderate)</option><option value="0.25">25% (Uniform)</option></select></div>
-          <div class="field"><label>Booking Threads</label><select id="wlThreads"><option value="1" selected>1 Thread</option><option value="2">2 Threads</option><option value="4">4 Threads</option><option value="8">8 Threads</option></select></div>
-        </div>
+        <div class="card-title">Generated Address Trace (First 40 Entries)</div>
         <table>
-          <thead><tr><th>#</th><th>Thread</th><th>Operation</th><th>Train</th><th>Virtual Address</th><th>R/W</th></tr></thead>
+          <thead><tr><th>#</th><th>Operation</th><th>Train</th><th>Virtual Address</th><th>Access</th></tr></thead>
           <tbody id="fullTraceBody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- 03 CACHE -->
+    <!-- CACHE -->
     <div id="page-cache" class="content">
-      <div class="page-head">
-        <div><h1>Cache Memory Hierarchy (L1 + Shared L2)</h1><p>Configure mapping, block size, replacement, and write policy.</p></div>
-        <button class="primary" onclick="executeFullPipeline()">Run Cache Simulation</button>
-      </div>
       <div class="card">
+        <div class="card-title">L1 &amp; L2 Cache Parameters</div>
+        <div class="card-sub">Configure size, block size, associativity, replacement, and write policy</div>
         <div class="form-grid">
-          <div class="field"><label>L1 Size</label><select id="cSize"><option value="2048">2 KB</option><option value="4096">4 KB</option><option value="16384" selected>16 KB</option><option value="32768">32 KB</option></select></div>
+          <div class="field"><label>L1 Size</label><select id="cSize"><option value="4096">4 KB</option><option value="8192">8 KB</option><option value="16384" selected>16 KB</option><option value="32768">32 KB</option></select></div>
           <div class="field"><label>Block Size</label><select id="cBlock"><option value="16">16 B</option><option value="32" selected>32 B</option><option value="64">64 B</option><option value="128">128 B</option></select></div>
-          <div class="field"><label>Associativity</label><select id="cAssoc"><option value="1">Direct-Mapped (1-way)</option><option value="2">2-Way Set Assoc.</option><option value="4" selected>4-Way Set Assoc.</option><option value="8">8-Way Set Assoc.</option></select></div>
+          <div class="field"><label>Mapping / Associativity</label><select id="cAssoc"><option value="1">Direct-Mapped (1-way)</option><option value="2">2-way Set Associative</option><option value="4" selected>4-way Set Associative</option><option value="8">8-way Set Associative</option></select></div>
           <div class="field"><label>Replacement Policy</label><select id="cRepl"><option value="LRU" selected>LRU</option><option value="FIFO">FIFO</option><option value="RANDOM">Random</option></select></div>
           <div class="field"><label>Write Policy</label><select id="cWrite"><option value="write-back" selected>Write-Back</option><option value="write-through">Write-Through</option></select></div>
         </div>
-        <div id="cacheDetailStats" class="kpi-grid"></div>
+        <button class="primary" onclick="runAll()">Apply &amp; Run Cache</button>
       </div>
+      <div id="cacheStatsGrid" class="kpi-grid"></div>
     </div>
 
-    <!-- 04 VIRTUAL MEMORY -->
+    <!-- VIRTUAL MEMORY -->
     <div id="page-vm" class="content">
-      <div class="page-head">
-        <div><h1>Virtual Memory &amp; TLB Unit</h1><p>32-bit virtual-to-physical translation with TLB and page-fault handling.</p></div>
-        <button class="primary" onclick="executeFullPipeline()">Run MMU Simulation</button>
-      </div>
       <div class="card">
+        <div class="card-title">Virtual Memory &amp; TLB Parameters</div>
+        <div class="card-sub">32-bit virtual address translation with fully associative LRU TLB and FIFO/LRU page replacement</div>
         <div class="form-grid">
           <div class="field"><label>Page Size</label><select id="vmPage"><option value="1024">1 KB</option><option value="2048">2 KB</option><option value="4096" selected>4 KB</option></select></div>
           <div class="field"><label>Physical Frames</label><select id="vmFrames"><option value="8">8 Frames</option><option value="16">16 Frames</option><option value="64" selected>64 Frames</option></select></div>
           <div class="field"><label>TLB Entries</label><select id="vmTlb"><option value="4">4 Entries</option><option value="8">8 Entries</option><option value="16" selected>16 Entries</option></select></div>
           <div class="field"><label>Page Replacement</label><select id="vmRepl"><option value="LRU" selected>LRU</option><option value="FIFO">FIFO</option></select></div>
         </div>
-        <div id="vmDetailStats" class="kpi-grid"></div>
+        <button class="primary" onclick="runAll()">Apply &amp; Run MMU</button>
       </div>
+      <div id="vmStatsGrid" class="kpi-grid"></div>
     </div>
 
-    <!-- 05 ARITHMETIC UNIT -->
-    <div id="page-alu" class="content">
-      <div class="page-head">
-        <div><h1>IEEE 754 Arithmetic Unit (Fare &amp; Tax FPU)</h1><p>Single-precision (1-8-23) floating-point rounding error compared against exact decimal.</p></div>
-        <button class="primary" onclick="calcFees()">Compute IEEE 754</button>
-      </div>
+    <!-- IEEE 754 FPU -->
+    <div id="page-fpu" class="content">
       <div class="card">
+        <div class="card-title">IEEE 754 Single-Precision Fee Processor</div>
+        <div class="card-sub">Compare single-precision (1 sign, 8 exponent, 23 fraction) rounding against exact decimal</div>
         <div class="form-grid">
           <div class="field"><label>Base Fare (₹)</label><input id="fBase" type="number" step="0.01" value="1245.50"></div>
           <div class="field"><label>GST Rate</label><input id="fGst" type="number" step="0.01" value="0.05"></div>
           <div class="field"><label>Tatkal Surcharge</label><input id="fTatkal" type="number" step="0.01" value="0.30"></div>
           <div class="field"><label>Cancellation Charge</label><input id="fCancel" type="number" step="0.01" value="0.25"></div>
         </div>
+        <button class="primary" onclick="calcFees()">Calculate IEEE 754 Fees</button>
+      </div>
+      <div class="card">
         <table>
-          <thead><tr><th>Fee Component</th><th>IEEE 754 FP32</th><th>Exact Decimal</th><th>Abs Error</th><th>Sign | Exp | Fraction</th></tr></thead>
+          <thead><tr><th>Fee Component</th><th>IEEE 754 FP32</th><th>Exact Decimal</th><th>Absolute Error</th><th>S | Exp | Fraction</th></tr></thead>
           <tbody id="feeBody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- 06 I/O AND DMA -->
+    <!-- I/O AND DMA -->
     <div id="page-io" class="content">
-      <div class="page-head">
-        <div><h1>I/O Interfacing &amp; DMA Controller</h1><p>Compare CPU cycle overhead for Programmed I/O, Interrupt-Driven I/O, and DMA.</p></div>
-        <button class="primary" onclick="calcIO()">Compare I/O</button>
-      </div>
       <div class="card">
+        <div class="card-title">I/O Interfacing Comparison</div>
+        <div class="card-sub">Compare CPU cycles consumed across Programmed I/O, Interrupt-Driven I/O, and DMA</div>
         <div class="form-grid">
           <div class="field"><label>Block Size (32-bit words)</label><input id="ioWords" type="number" value="1024"></div>
           <div class="field"><label>Device Rate (cycles/word)</label><input id="ioDev" type="number" value="100"></div>
           <div class="field"><label>ISR Overhead (cycles/word)</label><input id="ioIsr" type="number" value="44"></div>
-          <div class="field"><label>DMA Setup + IRQ (cycles)</label><input id="ioDma" type="number" value="300"></div>
+          <div class="field"><label>DMA Setup + Completion</label><input id="ioDma" type="number" value="300"></div>
         </div>
+        <button class="primary" onclick="calcIO()">Compare Techniques</button>
+      </div>
+      <div class="card">
         <table>
-          <thead><tr><th>Technique</th><th>Total Transfer Cycles</th><th>CPU Cycles Consumed</th><th>CPU Free %</th><th>Mechanism</th></tr></thead>
+          <thead><tr><th>Technique</th><th>Total Transfer Cycles</th><th>CPU Cycles Consumed</th><th>CPU Saved %</th><th>How It Works</th></tr></thead>
           <tbody id="ioBody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- 07 ANALYTICS -->
-    <div id="page-analytics" class="content">
-      <div class="page-head">
-        <div><h1>Performance Analytics &amp; Parallel Scaling</h1><p>Amdahl's Law ideal speed-up vs. shared-L2 contention across 1, 2, 4, and 8 booking threads.</p></div>
-        <button class="primary" onclick="executeFullPipeline()">Refresh Analytics</button>
-      </div>
+    <!-- PARALLEL -->
+    <div id="page-parallel" class="content">
       <div class="card">
+        <div class="card-title">Multi-Thread Parallel Booking Scaling</div>
+        <div class="card-sub">Private L1 cache per thread sharing a unified L2 cache (Amdahl's Law f = 0.90)</div>
         <table>
-          <thead><tr><th>Threads (N)</th><th>Ideal Speed-up (Amdahl, f=0.9)</th><th>Simulated Speed-up (Shared L2)</th><th>Efficiency</th></tr></thead>
-          <tbody id="analyticsBody"></tbody>
+          <thead><tr><th>Booking Threads (N)</th><th>Ideal Speed-up (Amdahl)</th><th>Simulated Speed-up (Shared L2)</th><th>Parallel Efficiency</th></tr></thead>
+          <tbody id="parallelBody"></tbody>
         </table>
       </div>
     </div>
   </div>
 
 <script>
-const TRAINS = ['22436 (CC)', '12002 (CC)', '12951 (1A)', '12301 (2A)', '12953 (3A)', '12627 (SL)'];
-const OPS = ['CHECK_AVAIL', 'CHECK_AVAIL', 'CHECK_AVAIL', 'FARE_QUERY', 'PNR_STATUS', 'BOOK_TICKET'];
+const TRAINS = ['12951 Rajdhani (1A)', '12002 Shatabdi (CC)', '22436 Vande Bharat (EC)', '12301 Howrah Raj (2A)', '12627 Karnataka Exp (3A)'];
+const OPS = ['SEAT_MAP', 'SEAT_MAP', 'SEAT_MAP', 'PNR_CHECK', 'FARE_CALC', 'BOOK_TKT'];
+let trace = [];
 
-let activeTrace = [];
-let simState = {};
-
-function seededRng(seed) {
+function rng32(seed) {
   let s = seed >>> 0;
   return () => { s = (1664525 * s + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function generateTrace(mode, len, hotShare) {
-  const rng = seededRng(42);
-  const res = [];
-  const hotTrains = 40;
-  let seqLeft = 0, seqAddr = 0x5000, curTrain = TRAINS[0];
+function makeTrace(mode, len, hot) {
+  const rand = rng32(42), out = [];
+  let seq = 0, addr = 0x10000, tr = TRAINS[0];
   for (let i = 0; i < len; i++) {
-    let op = OPS[Math.floor(rng() * OPS.length)];
-    let vaddr;
-    if (seqLeft > 0) {
-      vaddr = seqAddr; seqAddr += 32; seqLeft--;
-    } else if (op === 'FARE_QUERY') {
-      const tid = Math.floor(rng() * 12);
-      vaddr = 0x10000 + tid * 32;
-      curTrain = TRAINS[tid % TRAINS.length];
-    } else if (op === 'PNR_STATUS') {
-      vaddr = 0x8000 + Math.floor(Math.pow(rng(), 2) * 32) * 64;
-      curTrain = TRAINS[Math.floor(rng() * 3)];
+    const op = OPS[Math.floor(rand() * OPS.length)];
+    let va;
+    if (seq > 0) { va = addr; addr += 32; seq--; }
+    else if (op === 'FARE_CALC') {
+      const k = Math.floor(rand() * 10);
+      va = 0xF0000 + k * 32; tr = TRAINS[k % TRAINS.length];
+    } else if (op === 'PNR_CHECK') {
+      va = 0x80000 + Math.floor(Math.pow(rand(), 2.2) * 32) * 64;
+      tr = TRAINS[Math.floor(rand() * 3)];
     } else {
-      const tid = (rng() < (mode === 'peak' ? hotShare : 0.3))
-        ? Math.floor(Math.pow(rng(), 2.8) * hotTrains)
-        : Math.floor(rng() * 200);
-      vaddr = 0x2000 + tid * 128;
-      curTrain = TRAINS[tid % TRAINS.length];
-      seqLeft = 2; seqAddr = vaddr + 32;
+      const tid = rand() < (mode === 'peak' ? hot : 0.30)
+        ? Math.floor(Math.pow(rand(), 3.0) * 40)
+        : Math.floor(rand() * 200);
+      va = 0x10000 + tid * 128; tr = TRAINS[tid % TRAINS.length];
+      seq = 2; addr = va + 32;
     }
-    res.push({ idx: i + 1, op, train: curTrain, vaddr, isWrite: op === 'BOOK_TICKET' });
+    out.push({ idx: i + 1, op, train: tr, va, write: op === 'BOOK_TKT' });
   }
-  return res;
+  return out;
 }
 
-function runCacheSim(trace, sizeB, blockB, assoc, repl, writePol) {
-  const numBlocks = sizeB / blockB;
-  const numSets = Math.max(1, numBlocks / assoc);
-  const offBits = Math.log2(blockB);
-  const idxBits = Math.log2(numSets);
-  const sets = Array.from({ length: numSets }, () => []);
-  let hits = 0, misses = 0, writebacks = 0;
-  const prog = [];
-
-  // L2 shared cache (64 KB, 64B, 8-way LRU)
-  const l2Sets = Array.from({ length: 128 }, () => []);
-  let l2Hits = 0, l2Misses = 0;
-
-  trace.forEach((t, step) => {
-    const idx = (t.vaddr >>> offBits) & (numSets - 1);
-    const tag = t.vaddr >>> (offBits + idxBits);
-    const s = sets[idx];
-    const pos = s.findIndex(e => e.tag === tag);
+function simCache(tr, sizeB, blockB, assoc, repl, writePol) {
+  const setsN = Math.max(1, (sizeB / blockB) / assoc);
+  const offB = Math.log2(blockB), idxB = Math.log2(setsN);
+  const sets = Array.from({ length: setsN }, () => []);
+  const l2 = Array.from({ length: 128 }, () => []);
+  let hits = 0, misses = 0, wb = 0, l2h = 0, l2m = 0;
+  for (const t of tr) {
+    const idx = (t.va >>> offB) & (setsN - 1), tag = t.va >>> (offB + idxB);
+    const s = sets[idx], pos = s.findIndex(x => x.tag === tag);
     if (pos !== -1) {
       hits++;
-      const [item] = s.splice(pos, 1);
-      if (repl === 'LRU') s.push(item); else s.splice(pos, 0, item);
-      if (t.isWrite && writePol === 'write-back') item.dirty = true;
+      const [it] = s.splice(pos, 1);
+      if (repl === 'LRU') s.push(it); else s.splice(pos, 0, it);
+      if (t.write && writePol === 'write-back') it.dirty = true;
     } else {
       misses++;
       if (s.length >= assoc) {
         const ev = repl === 'RANDOM' ? s.splice(Math.floor(Math.random() * s.length), 1)[0] : s.shift();
-        if (ev.dirty && writePol === 'write-back') writebacks++;
+        if (ev.dirty && writePol === 'write-back') wb++;
       }
-      s.push({ tag, dirty: t.isWrite && writePol === 'write-back' });
-
-      // L2 lookup
-      const l2Idx = (t.vaddr >>> 6) & 127;
-      const l2Tag = t.vaddr >>> 13;
-      const l2s = l2Sets[l2Idx];
-      const l2pos = l2s.indexOf(l2Tag);
-      if (l2pos !== -1) { l2Hits++; l2s.splice(l2pos, 1); l2s.push(l2Tag); }
-      else { l2Misses++; if (l2s.length >= 8) l2s.shift(); l2s.push(l2Tag); }
+      s.push({ tag, dirty: t.write && writePol === 'write-back' });
+      const l2i = (t.va >>> 6) & 127, l2t = t.va >>> 13, l2s = l2[l2i], l2p = l2s.indexOf(l2t);
+      if (l2p !== -1) { l2h++; l2s.splice(l2p, 1); l2s.push(l2t); }
+      else { l2m++; if (l2s.length >= 8) l2s.shift(); l2s.push(l2t); }
     }
-
-    if (step % Math.max(1, Math.floor(trace.length / 18)) === 0 || step === trace.length - 1) {
-      const tot = hits + misses;
-      const l1Hr = (hits / tot) * 100;
-      const globalHits = hits + l2Hits;
-      const globalHr = (globalHits / tot) * 100;
-      const dramMiss = 100 - globalHr;
-      prog.push({ x: step + 1, globalHr, l1Hr, dramMiss });
-    }
-  });
-
+  }
   const l1Hr = hits / (hits + misses);
-  const l1Mr = 1 - l1Hr;
-  const l2Mr = (l2Hits + l2Misses) ? l2Misses / (l2Hits + l2Misses) : 0;
-  const l2HitT = 8 + blockB / 16;
-  const memPen = 80 + blockB / 4;
-  const amat = 1 + l1Mr * (l2HitT + l2Mr * memPen);
-  return { hits, misses, l1Hr, l2Hits, l2Misses, globalHr: (hits + l2Hits) / (hits + misses), amat, writebacks, prog };
+  const l2Hr = (l2h + l2m) ? l2h / (l2h + l2m) : 0;
+  const amat = 1 + (1 - l1Hr) * ((8 + blockB / 16) + (1 - l2Hr) * (80 + blockB / 4));
+  const cpi = 1 + 0.35 * (amat - 1);
+  return { hits, misses, l1Hr, l2h, l2m, l2Hr, amat, cpi, wb };
 }
 
-function runVmSim(trace, pageB, frames, tlbN, repl) {
-  const offBits = Math.log2(pageB);
-  const tlb = [], pt = [];
-  let tlbHits = 0, tlbMisses = 0, pf = 0;
-  for (const t of trace) {
-    const vpn = t.vaddr >>> offBits;
-    const ti = tlb.indexOf(vpn);
-    if (ti !== -1) {
-      tlbHits++;
-      tlb.splice(ti, 1); tlb.push(vpn);
-    } else {
-      tlbMisses++;
+function simVM(tr, pageB, frames, tlbN, repl) {
+  const offB = Math.log2(pageB), tlb = [], pt = [];
+  let th = 0, tm = 0, pf = 0;
+  for (const t of tr) {
+    const vpn = t.va >>> offB, ti = tlb.indexOf(vpn);
+    if (ti !== -1) { th++; tlb.splice(ti, 1); tlb.push(vpn); }
+    else {
+      tm++;
       const pi = pt.indexOf(vpn);
-      if (pi !== -1) {
-        if (repl === 'LRU') { pt.splice(pi, 1); pt.push(vpn); }
-      } else {
+      if (pi !== -1) { if (repl === 'LRU') { pt.splice(pi, 1); pt.push(vpn); } }
+      else {
         pf++;
         if (pt.length >= frames) { const v = pt.shift(); const vi = tlb.indexOf(v); if (vi !== -1) tlb.splice(vi, 1); }
         pt.push(vpn);
@@ -654,72 +508,33 @@ function runVmSim(trace, pageB, frames, tlbN, repl) {
       tlb.push(vpn);
     }
   }
-  const h = tlbHits / (tlbHits + tlbMisses);
-  const p = pf / trace.length;
+  const h = th / (th + tm), p = pf / tr.length;
   const eat = (1 - p) * (h * 97 + (1 - h) * 193) + p * 10000;
-  return { tlbHits, tlbMisses, tlbHr: h, pf, pfRate: p, eat };
-}
-
-function executeFullPipeline() {
-  const mode = document.getElementById('wlMode').value;
-  const len = +document.getElementById('wlLen').value;
-  const hot = +document.getElementById('wlHot').value;
-  activeTrace = generateTrace(mode, len, hot);
-
-  const cRes = runCacheSim(
-    activeTrace,
-    +document.getElementById('cSize').value,
-    +document.getElementById('cBlock').value,
-    +document.getElementById('cAssoc').value,
-    document.getElementById('cRepl').value,
-    document.getElementById('cWrite').value
-  );
-  const vmRes = runVmSim(
-    activeTrace,
-    +document.getElementById('vmPage').value,
-    +document.getElementById('vmFrames').value,
-    +document.getElementById('vmTlb').value,
-    document.getElementById('vmRepl').value
-  );
-  const ioRows = calcIO();
-  const feeRows = calcFees();
-  simState = { cRes, vmRes, ioRows, feeRows, len, mode, hot };
-  renderAll();
-}
-
-function loadTatkalRush() {
-  document.getElementById('wlMode').value = 'peak';
-  document.getElementById('wlLen').value = '1024';
-  document.getElementById('wlHot').value = '0.72';
-  executeFullPipeline();
+  return { th, tm, h, pf, p, eat };
 }
 
 function calcFees() {
-  const base = +document.getElementById('fBase').value || 0;
-  const gstR = +document.getElementById('fGst').value || 0;
-  const tatR = +document.getElementById('fTatkal').value || 0;
-  const canR = +document.getElementById('fCancel').value || 0;
-  const f32 = x => Math.fround(x);
-
-  const items = [
-    ['Base fare', f32(base), base],
-    ['GST', f32(f32(base) * f32(gstR)), base * gstR],
-    ['Tatkal surcharge', f32(f32(base) * f32(tatR)), base * tatR],
+  const b = +document.getElementById('fBase').value || 0;
+  const g = +document.getElementById('fGst').value || 0;
+  const t = +document.getElementById('fTatkal').value || 0;
+  const c = +document.getElementById('fCancel').value || 0;
+  const f = x => Math.fround(x);
+  const rows = [
+    ['Base Fare', f(b), b],
+    ['GST @ ' + (g*100).toFixed(0) + '%', f(f(b)*f(g)), b*g],
+    ['Tatkal Surcharge @ ' + (t*100).toFixed(0) + '%', f(f(b)*f(t)), b*t],
   ];
-  const fpTot = f32(f32(items[0][1] + items[1][1]) + items[2][1]);
-  const exTot = items[0][2] + items[1][2] + items[2][2];
-  items.push(['Total payable', fpTot, exTot]);
-  items.push(['Refund after cancellation', f32(fpTot * f32(1 - f32(canR))), exTot * (1 - canR)]);
-
-  const buf = new ArrayBuffer(4);
-  const dv = new DataView(buf);
-  document.getElementById('feeBody').innerHTML = items.map(([name, fp, ex]) => {
+  const fpTot = f(f(rows[0][1] + rows[1][1]) + rows[2][1]);
+  const exTot = rows[0][2] + rows[1][2] + rows[2][2];
+  rows.push(['Total Payable', fpTot, exTot]);
+  rows.push(['Refund after Cancellation', f(fpTot * f(1 - f(c))), exTot * (1 - c)]);
+  const dv = new DataView(new ArrayBuffer(4));
+  document.getElementById('feeBody').innerHTML = rows.map(([n, fp, ex]) => {
     dv.setFloat32(0, fp, false);
     const bits = dv.getUint32(0, false);
-    const s = bits >>> 31, e = (bits >>> 23) & 0xFF, f = bits & 0x7FFFFF;
-    return `<tr><td>${name}</td><td class="mono">${fp.toFixed(7)}</td><td class="mono">${ex.toFixed(5)}</td><td class="mono">${Math.abs(fp - ex).toExponential(2)}</td><td class="mono">${s} | ${e} | 0x${f.toString(16).padStart(6,'0').toUpperCase()}</td></tr>`;
+    return `<tr><td><strong>${n}</strong></td><td class="mono">${fp.toFixed(7)}</td><td class="mono">${ex.toFixed(5)}</td><td class="mono">${Math.abs(fp-ex).toExponential(2)}</td><td class="mono">${bits>>>31} | ${(bits>>>23)&0xFF} | 0x${(bits&0x7FFFFF).toString(16).padStart(6,'0').toUpperCase()}</td></tr>`;
   }).join('');
-  return items;
+  return rows;
 }
 
 function calcIO() {
@@ -729,8 +544,8 @@ function calcIO() {
   const dma = +document.getElementById('ioDma').value || 300;
   const pio = w * dev;
   const rows = [
-    ['Programmed I/O', pio, pio, 0, 'CPU polls status and moves every word'],
-    ['Interrupt-driven I/O', pio, w * isr, (1 - (w * isr) / pio) * 100, 'CPU runs ISR per word; free between interrupts'],
+    ['Programmed I/O', pio, pio, 0, 'CPU polls device status and moves every word'],
+    ['Interrupt-Driven I/O', pio, w * isr, (1 - (w * isr) / pio) * 100, 'Device interrupts per word; CPU runs ISR'],
     ['DMA (Cycle-Stealing)', dma + pio, dma + w, (1 - (dma + w) / pio) * 100, 'Setup + 1 completion IRQ + 1 bus cycle/word'],
     ['DMA (Burst Mode)', dma + pio, dma, (1 - dma / pio) * 100, 'Setup + 1 completion IRQ only'],
   ];
@@ -740,103 +555,96 @@ function calcIO() {
   return rows;
 }
 
-function renderProgressionChart(prog) {
-  const w = 540, h = 230, pl = 38, pr = 16, pt = 28, pb = 28;
-  const pw = w - pl - pr, ph = h - pt - pb;
-  const maxX = prog[prog.length - 1].x;
-  const line = (key, color) => {
-    const pts = prog.map(p => `${(pl + (p.x / maxX) * pw).toFixed(1)},${(pt + ph - (p[key] / 100) * ph).toFixed(1)}`).join(' ');
-    const dots = prog.map(p => `<circle cx="${(pl + (p.x / maxX) * pw).toFixed(1)}" cy="${(pt + ph - (p[key] / 100) * ph).toFixed(1)}" r="3" fill="${color}"/>`).join('');
-    return `<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}"/>${dots}`;
-  };
-  const yTicks = [0, 20, 40, 60, 80, 100].map(v => {
-    const y = pt + ph - (v / 100) * ph;
-    return `<line x1="${pl}" y1="${y}" x2="${w-pr}" y2="${y}" stroke="#f0eee9"/><text x="${pl-6}" y="${y+3}" font-size="10" text-anchor="end" fill="#78716c">${v}</text>`;
-  }).join('');
-  document.getElementById('progressionChart').innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;">
-      <text x="${w/2}" y="14" font-size="11" text-anchor="middle">
-        <tspan fill="#15803d" font-weight="bold">■ Global Hit Ratio (%)   </tspan>
-        <tspan fill="#b45309" font-weight="bold">■ L1 Hit Ratio (%)   </tspan>
-        <tspan fill="#b91c1c" font-weight="bold">■ DRAM Miss Rate (%)</tspan>
-      </text>
-      ${yTicks}
-      <line x1="${pl}" y1="${pt}" x2="${pl}" y2="${pt+ph}" stroke="#d6d3cd"/>
-      <line x1="${pl}" y1="${pt+ph}" x2="${w-pr}" y2="${pt+ph}" stroke="#d6d3cd"/>
-      ${line('globalHr', '#15803d')}
-      ${line('l1Hr', '#b45309')}
-      ${line('dramMiss', '#b91c1c')}
-    </svg>`;
+function setPreset(mode) {
+  document.getElementById('wlMode').value = mode;
+  document.getElementById('wlHot').value = mode === 'peak' ? '0.72' : '0.25';
+  document.getElementById('wlLen').value = mode === 'peak' ? '2000' : '500';
+  runAll();
 }
 
-function renderAll() {
-  const { cRes, vmRes, ioRows, feeRows, len, mode, hot } = simState;
-  const gPct = (cRes.globalHr * 100).toFixed(1);
-  const l1Pct = (cRes.l1Hr * 100).toFixed(1);
-  const tlbPct = (vmRes.tlbHr * 100).toFixed(1);
-  const dmaPct = ioRows[2][3].toFixed(1);
+function runAll() {
+  const mode = document.getElementById('wlMode').value;
+  const len = +document.getElementById('wlLen').value;
+  const hot = +document.getElementById('wlHot').value;
+  trace = makeTrace(mode, len, hot);
 
+  const cRes = simCache(
+    trace,
+    +document.getElementById('cSize').value,
+    +document.getElementById('cBlock').value,
+    +document.getElementById('cAssoc').value,
+    document.getElementById('cRepl').value,
+    document.getElementById('cWrite').value
+  );
+  const vmRes = simVM(
+    trace,
+    +document.getElementById('vmPage').value,
+    +document.getElementById('vmFrames').value,
+    +document.getElementById('vmTlb').value,
+    document.getElementById('vmRepl').value
+  );
+  const feeRows = calcFees();
+  const ioRows = calcIO();
+
+  const l1p = (cRes.l1Hr * 100).toFixed(1), tlbp = (vmRes.h * 100).toFixed(1), dmap = ioRows[2][3].toFixed(2);
   document.getElementById('navTraceBadge').textContent = len;
-  document.getElementById('navCacheBadge').textContent = `${gPct}%`;
-  document.getElementById('navVmBadge').textContent = `${vmRes.pf} PF`;
-  document.getElementById('headerTracePill').textContent = `Trace: ${len} refs`;
-  document.getElementById('sideTraceInfo').textContent = `Trace: ${len} refs (${mode})`;
+  document.getElementById('navCacheBadge').textContent = l1p + '%';
+  document.getElementById('navVmBadge').textContent = vmRes.pf + ' PF';
 
-  document.getElementById('kpiTrace').textContent = len;
-  document.getElementById('kpiTraceSub').textContent = `${mode} (${Math.round(hot*100)}% locality)`;
-  document.getElementById('kpiCache').textContent = `${l1Pct}% / ${gPct}%`;
-  document.getElementById('kpiAmat').textContent = `AMAT: ${cRes.amat.toFixed(2)} cycles`;
-  document.getElementById('kpiVm').textContent = `${tlbPct}% / ${vmRes.pf} PF`;
-  document.getElementById('kpiEat').textContent = `EAT: ${Math.round(vmRes.eat)} cycles`;
-  document.getElementById('kpiDma').textContent = `DMA ${dmaPct}% Free`;
+  document.getElementById('kpiTrace').textContent = len.toLocaleString();
+  document.getElementById('kpiTraceSub').textContent = `${mode === 'peak' ? 'Tatkal Peak' : 'Normal Window'} · ${Math.round(hot*100)}% hot trains`;
+  document.getElementById('kpiCache').textContent = l1p + '%';
+  document.getElementById('kpiAmat').textContent = `AMAT: ${cRes.amat.toFixed(2)} cyc · CPI: ${cRes.cpi.toFixed(2)}`;
+  document.getElementById('kpiVm').textContent = `${tlbp}% / ${vmRes.pf} PF`;
+  document.getElementById('kpiEat').textContent = `VM EAT: ${Math.round(vmRes.eat)} cycles`;
+  document.getElementById('kpiDma').textContent = `${dmap}%`;
 
-  document.getElementById('pipeWorkload').textContent = `${len} memory refs`;
-  document.getElementById('pipeFare').textContent = `₹${feeRows[3][1].toFixed(2)} (FP32)`;
-  document.getElementById('pipeVm').textContent = `TLB ${tlbPct}% · ${vmRes.pf} Faults`;
-  document.getElementById('pipeCache').textContent = `AMAT ${cRes.amat.toFixed(2)} cyc (${gPct}% hit)`;
-  document.getElementById('pipeIo').textContent = `DMA ${dmaPct}% CPU free`;
+  document.getElementById('flowTrace').textContent = `${len} accesses`;
+  document.getElementById('flowVm').textContent = `TLB ${tlbp}% · ${vmRes.pf} PF`;
+  document.getElementById('flowCache').textContent = `AMAT ${cRes.amat.toFixed(2)} cyc`;
+  document.getElementById('flowFpu').textContent = `₹${feeRows[3][1].toFixed(2)} (FP32)`;
+  document.getElementById('flowIo').textContent = `${dmap}% CPU saved`;
 
-  renderProgressionChart(cRes.prog);
+  const row = t => `<tr><td class="mono">${t.idx}</td><td><span class="pill ${t.write?'write':''}">${t.op}</span></td><td>${t.train}</td><td class="mono">0x${t.va.toString(16).padStart(6,'0').toUpperCase()}</td></tr>`;
+  document.getElementById('recentBody').innerHTML = trace.slice(0, 10).map(row).join('');
+  document.getElementById('fullTraceBody').innerHTML = trace.slice(0, 40).map(t =>
+    `<tr><td class="mono">${t.idx}</td><td><span class="pill ${t.write?'write':''}">${t.op}</span></td><td>${t.train}</td><td class="mono">0x${t.va.toString(16).padStart(6,'0').toUpperCase()}</td><td>${t.write?'WRITE':'READ'}</td></tr>`
+  ).join('');
 
-  const rowHtml = t => `<tr>
-    <td class="mono">${t.idx}</td>
-    <td><span class="op-pill ${t.op==='BOOK_TICKET'?'book':''}">${t.op}</span></td>
-    <td>${t.train}</td>
-    <td class="mono">0x${t.vaddr.toString(16).padStart(6,'0').toUpperCase()}</td>
-  </tr>`;
-  document.getElementById('recentTraceBody').innerHTML = activeTrace.slice(0, 12).map(rowHtml).join('');
-  document.getElementById('fullTraceBody').innerHTML = activeTrace.slice(0, 50).map(t => `<tr>
-    <td class="mono">${t.idx}</td><td class="mono">T0</td>
-    <td><span class="op-pill ${t.op==='BOOK_TICKET'?'book':''}">${t.op}</span></td>
-    <td>${t.train}</td>
-    <td class="mono">0x${t.vaddr.toString(16).padStart(6,'0').toUpperCase()}</td>
-    <td>${t.isWrite ? 'WRITE' : 'READ'}</td>
-  </tr>`).join('');
+  document.getElementById('cacheStatsGrid').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">L1 HITS / MISSES</div><div class="kpi-val">${cRes.hits} / ${cRes.misses}</div><div class="kpi-sub">L1 Hit Ratio: ${l1p}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">L2 HITS / MISSES</div><div class="kpi-val">${cRes.l2h} / ${cRes.l2m}</div><div class="kpi-sub">L2 Hit Ratio: ${(cRes.l2Hr*100).toFixed(1)}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">AMAT &amp; CPI</div><div class="kpi-val">${cRes.amat.toFixed(2)} cyc</div><div class="kpi-sub">CPI: ${cRes.cpi.toFixed(2)} · Writebacks: ${cRes.wb}</div></div>`;
 
-  document.getElementById('cacheDetailStats').innerHTML = `
-    <div class="kpi-card"><div class="kpi-label">L1 HITS / MISSES</div><div class="kpi-val">${cRes.hits} / ${cRes.misses}</div><div class="kpi-sub">Hit Ratio: ${l1Pct}%</div></div>
-    <div class="kpi-card"><div class="kpi-label">L2 HITS / MISSES</div><div class="kpi-val">${cRes.l2Hits} / ${cRes.l2Misses}</div><div class="kpi-sub">Global Hit: ${gPct}%</div></div>
-    <div class="kpi-card"><div class="kpi-label">AMAT</div><div class="kpi-val">${cRes.amat.toFixed(2)} cyc</div><div class="kpi-sub">Writebacks: ${cRes.writebacks}</div></div>`;
+  document.getElementById('vmStatsGrid').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">TLB HITS / MISSES</div><div class="kpi-val">${vmRes.th} / ${vmRes.tm}</div><div class="kpi-sub">TLB Hit Rate: ${tlbp}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">PAGE FAULTS</div><div class="kpi-val c-amber">${vmRes.pf}</div><div class="kpi-sub">Fault Rate: ${(vmRes.p*100).toFixed(2)}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">EFFECTIVE ACCESS TIME</div><div class="kpi-val">${Math.round(vmRes.eat)} cyc</div><div class="kpi-sub">tTLB=1, tMEM=96, tFAULT=10,000</div></div>`;
 
-  document.getElementById('vmDetailStats').innerHTML = `
-    <div class="kpi-card"><div class="kpi-label">TLB HITS / MISSES</div><div class="kpi-val">${vmRes.tlbHits} / ${vmRes.tlbMisses}</div><div class="kpi-sub">TLB Hit Rate: ${tlbPct}%</div></div>
-    <div class="kpi-card"><div class="kpi-label">PAGE FAULTS</div><div class="kpi-val c-amber">${vmRes.pf}</div><div class="kpi-sub">Rate: ${(vmRes.pfRate*100).toFixed(2)}%</div></div>
-    <div class="kpi-card"><div class="kpi-label">EFFECTIVE ACCESS TIME</div><div class="kpi-val">${Math.round(vmRes.eat)} cyc</div><div class="kpi-sub">tTLB=1, tMEM=96, tFAULT=10000</div></div>`;
-
-  document.getElementById('analyticsBody').innerHTML = [1, 2, 4, 8].map(n => {
+  const pRows = [1, 2, 4, 8].map(n => {
     const ideal = 1 / (0.1 + 0.9 / n);
     const sim = n === 1 ? 1.0 : ideal / (1 + 0.012 * (n - 1));
     return `<tr><td class="mono">${n}</td><td class="mono">${ideal.toFixed(2)}x</td><td class="mono c-green">${sim.toFixed(2)}x</td><td class="mono">${((sim/ideal)*100).toFixed(1)}%</td></tr>`;
   }).join('');
+  document.getElementById('dashParallelBody').innerHTML = pRows;
+  document.getElementById('parallelBody').innerHTML = pRows;
 }
 
-function showPage(id, navEl) {
+function showPage(id, el) {
   document.querySelectorAll('.content').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + id).classList.add('active');
-  if (navEl) navEl.classList.add('active');
-  const titles = { overview:'Overview', workload:'Railway Workload', cache:'Cache Memory', vm:'Virtual Memory', alu:'Arithmetic Unit', io:'I/O and DMA', analytics:'Performance Analytics' };
-  document.getElementById('crumbTitle').textContent = titles[id] || id;
+  if (el) el.classList.add('active');
+  const titles = {
+    dashboard: 'Dashboard — Indian Rail Ticketing Server Simulation',
+    workload: 'Booking Trace Generator',
+    cache: 'L1 / L2 Cache Hierarchy',
+    vm: 'Virtual Memory & TLB Unit',
+    fpu: 'IEEE 754 Single-Precision Fare FPU',
+    io: 'I/O Interfacing (PIO vs IRQ vs DMA)',
+    parallel: 'Parallel Booking Thread Scaling',
+  };
+  document.getElementById('pageTitle').textContent = titles[id] || id;
 }
 
 function navTo(id) {
@@ -844,7 +652,7 @@ function navTo(id) {
   showPage(id, el);
 }
 
-executeFullPipeline();
+runAll();
 </script>
 </body>
 </html>
