@@ -82,9 +82,9 @@ class WorkloadGenerator:
                     train_id = rng.randrange(hot_count if rng.random() < hot_share else cfg.num_trains)
                     addr = fare_base + (train_id % 256) * 32
                 else:
-                    # Seat-map access (skewed toward hot trains in peak window)
+                    # Seat-map access (Zipf-like skew: most requests hit top hot trains)
                     if rng.random() < hot_share:
-                        train_id = rng.randrange(hot_count)
+                        train_id = int(hot_count * (rng.random() ** 3.5))
                     else:
                         train_id = rng.randrange(cfg.num_trains)
                     addr = seat_map_base + train_id * 128
@@ -92,9 +92,9 @@ class WorkloadGenerator:
                     seq_left = 3
                     seq_addr = addr + 32
 
-                    # Occasionally update recent PNR pool
+                    # Occasionally update recent PNR pool (compact hot PNR working set)
                     if rng.random() < 0.20:
-                        pnr_addr = pnr_base + rng.randrange(512) * 64
+                        pnr_addr = pnr_base + int(128 * (rng.random() ** 2.5)) * 64
                         recent_pnrs[rng.randrange(len(recent_pnrs))] = pnr_addr
 
                 stream.append((tid, addr & 0xFFFF_FFFF, is_write))

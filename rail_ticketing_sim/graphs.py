@@ -15,6 +15,11 @@ def _svg_bar_chart(title: str, items: List[Tuple[str, float]], y_label: str, y_m
     step = plot_w / max(1, len(items))
 
     bars = []
+    # Y-axis min/max labels
+    y_ticks = (
+        f'<text x="{pad_l - 6}" y="{pad_t + 5}" font-size="10" text-anchor="end" fill="#475569">{y_max:.1f}</text>'
+        f'<text x="{pad_l - 6}" y="{pad_t + plot_h}" font-size="10" text-anchor="end" fill="#475569">{y_min:.1f}</text>'
+    )
     for i, (lbl, val) in enumerate(items):
         clamped = max(y_min, min(y_max, val))
         bh = ((clamped - y_min) / span) * plot_h
@@ -32,6 +37,7 @@ def _svg_bar_chart(title: str, items: List[Tuple[str, float]], y_label: str, y_m
       <line x1="{pad_l}" y1="{pad_t}" x2="{pad_l}" y2="{pad_t+plot_h}" stroke="#64748b"/>
       <line x1="{pad_l}" y1="{pad_t+plot_h}" x2="{w-pad_r}" y2="{pad_t+plot_h}" stroke="#64748b"/>
       <text x="14" y="{pad_t+plot_h/2}" font-size="11" text-anchor="middle" transform="rotate(-90 14,{pad_t+plot_h/2})" fill="#475569">{y_label}</text>
+      {y_ticks}
       {''.join(bars)}
     </svg>"""
 
@@ -50,8 +56,11 @@ def _svg_line_chart(
     span = max(1e-6, y_max - y_min)
     n = max(1, len(x_labels) - 1)
 
-    lines_svg = []
-    for name, vals, color in series:
+    lines_svg = [
+        f'<text x="{pad_l - 6}" y="{pad_t + 5}" font-size="10" text-anchor="end" fill="#475569">{y_max:.1f}</text>',
+        f'<text x="{pad_l - 6}" y="{pad_t + plot_h}" font-size="10" text-anchor="end" fill="#475569">{y_min:.1f}</text>',
+    ]
+    for s_idx, (name, vals, color) in enumerate(series):
         pts = []
         for i, val in enumerate(vals):
             x = pad_l + (i / n) * plot_w
@@ -59,10 +68,11 @@ def _svg_line_chart(
             pts.append((x, y, val))
         poly = " ".join(f"{x:.1f},{y:.1f}" for x, y, _ in pts)
         lines_svg.append(f'<polyline fill="none" stroke="{color}" stroke-width="2.5" points="{poly}"/>')
+        label_dy = -8 if s_idx % 2 == 0 else 15
         for x, y, val in pts:
             lines_svg.append(
                 f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{color}"/>'
-                f'<text x="{x:.1f}" y="{y - 8:.1f}" font-size="10.5" text-anchor="middle" fill="{color}">{val:.2f}</text>'
+                f'<text x="{x:.1f}" y="{y + label_dy:.1f}" font-size="10" text-anchor="middle" fill="{color}">{val:.2f}</text>'
             )
 
     x_ticks = "".join(
@@ -85,6 +95,12 @@ def _svg_line_chart(
     </svg>"""
 
 
+def _auto_range(values: List[float], pad_frac: float = 0.20) -> Tuple[float, float]:
+    lo, hi = min(values), max(values)
+    span = max(1.0, hi - lo)
+    return max(0.0, lo - span * pad_frac), hi + span * pad_frac
+
+
 def generate_html_graphs(experiments: Dict[str, object], output_path: Path) -> Path:
     """Write an HTML report containing Figures 3-6 as crisp SVG charts."""
     mapping = experiments["mapping"]
@@ -92,15 +108,21 @@ def generate_html_graphs(experiments: Dict[str, object], output_path: Path) -> P
     repl = experiments["replacement"]
     threads = experiments["threads"]
 
-    fig3 = _svg_bar_chart("Figure 3: L1 Hit Ratio vs Cache Mapping", mapping, "L1 Hit Ratio (%)", 75.0, 100.0)
+    m_min, m_max = _auto_range([v for _, v in mapping], pad_frac=0.5)
+    fig3 = _svg_bar_chart("Figure 3: L1 Hit Ratio vs Cache Mapping", mapping, "L1 Hit Ratio (%)", m_min, min(100.0, m_max))
+
+    b_min, b_max = _auto_range([v for _, v in block], pad_frac=0.3)
     fig4 = _svg_line_chart(
         "Figure 4: AMAT vs L1 Block Size",
         [b[0] for b in block],
         [("AMAT (cycles)", [b[1] for b in block], "#2563eb")],
         "AMAT (cycles)",
-        0.0,
-        max(b[1] for b in block) * 1.25,
+        b_min,
+        b_max,
     )
+
+    all_repl = [v for pol in repl.values() for _, v in pol]
+    r_min, r_max = _auto_range(all_repl, pad_frac=0.25)
     fig5 = _svg_line_chart(
         "Figure 5: Replacement Policy vs L1 Size",
         [x[0] for x in repl["LRU"]],
@@ -110,9 +132,10 @@ def generate_html_graphs(experiments: Dict[str, object], output_path: Path) -> P
             ("Random", [x[1] for x in repl["RANDOM"]], "#dc2626"),
         ],
         "L1 Hit Ratio (%)",
-        75.0,
-        100.0,
+        r_min,
+        min(100.0, r_max),
     )
+
     fig6 = _svg_line_chart(
         "Figure 6: Speed-up vs Number of Threads",
         [f"{t[0]}T" for t in threads],

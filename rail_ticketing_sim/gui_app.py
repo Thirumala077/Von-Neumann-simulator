@@ -45,7 +45,6 @@ class RailSimulatorApp:
             text="Indian Rail Ticketing Server — Cache-Memory Hierarchy & I/O Simulator",
             font=("Segoe UI", 13, "bold"),
         ).pack(side=tk.LEFT)
-        ttk.Button(header, text="Generate & Open Graphs (Fig 3-6)", command=self.open_graphs).pack(side=tk.RIGHT, padx=4)
         ttk.Button(header, text="Run Simulation", command=self.run_sim).pack(side=tk.RIGHT, padx=4)
 
         self.notebook = ttk.Notebook(self.root)
@@ -54,7 +53,6 @@ class RailSimulatorApp:
         self._build_sim_tab()
         self._build_fee_tab()
         self._build_io_tab()
-        self._build_graphs_tab()
 
         self.status_var = tk.StringVar(value="Ready.")
         ttk.Label(self.root, textvariable=self.status_var, relief=tk.SUNKEN, anchor=tk.W, padding=(8, 3)).pack(
@@ -309,10 +307,13 @@ class RailSimulatorApp:
         h = max(500, c.winfo_height())
         half_w, half_h = w // 2, h // 2
 
-        self._draw_bar(c, 20, 15, half_w - 30, half_h - 25, "Fig 3: L1 Hit Ratio (%) vs Mapping", exps["mapping"], 70, 100)
-        self._draw_bar(c, half_w + 10, 15, half_w - 30, half_h - 25, "Fig 4: AMAT (cycles) vs Block Size", exps["block_size"], 0, max(v for _, v in exps["block_size"]) * 1.2)
+        m_vals = [v for _, v in exps["mapping"]]
+        self._draw_bar(c, 20, 15, half_w - 30, half_h - 25, "Fig 3: L1 Hit Ratio (%) vs Mapping", exps["mapping"], max(0, min(m_vals) - 5), min(100, max(m_vals) + 3))
+        b_vals = [v for _, v in exps["block_size"]]
+        self._draw_bar(c, half_w + 10, 15, half_w - 30, half_h - 25, "Fig 4: AMAT (cycles) vs Block Size", exps["block_size"], 0, max(b_vals) * 1.2)
         lru_items = exps["replacement"]["LRU"]
-        self._draw_bar(c, 20, half_h + 10, half_w - 30, half_h - 25, "Fig 5: LRU L1 Hit Ratio (%) vs Size", lru_items, 70, 100)
+        r_vals = [v for _, v in lru_items]
+        self._draw_bar(c, 20, half_h + 10, half_w - 30, half_h - 25, "Fig 5: LRU L1 Hit Ratio (%) vs Size", lru_items, max(0, min(r_vals) - 5), min(100, max(r_vals) + 3))
         thr_items = [(f"{n}T", spd) for n, _, spd in exps["threads"]]
         self._draw_bar(c, half_w + 10, half_h + 10, half_w - 30, half_h - 25, "Fig 6: Simulated Speed-up vs Threads", thr_items, 0, 5.5)
 
