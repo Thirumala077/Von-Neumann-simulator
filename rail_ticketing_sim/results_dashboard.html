@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Indian Rail Ticketing Simulator — Experiment Graphs</title>
+  <style>
+    body { font-family: Segoe UI, sans-serif; background: #f4f6f9; margin: 20px; color: #0f172a; }
+    h1 { font-size: 20px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Indian Rail Ticketing Server — Cache, Virtual Memory &amp; Parallelism Graphs</h1>
+  <div class="grid">
+    <svg width="460" height="260" viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border:1px solid #d8dee6;border-radius:8px;">
+      <text x="230.0" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Figure 3: L1 Hit Ratio vs Cache Mapping</text>
+      <line x1="55" y1="35" x2="55" y2="215" stroke="#64748b"/>
+      <line x1="55" y1="215" x2="440" y2="215" stroke="#64748b"/>
+      <text x="14" y="125.0" font-size="11" text-anchor="middle" transform="rotate(-90 14,125.0)" fill="#475569">L1 Hit Ratio (%)</text>
+      <rect x="72.3" y="215.0" width="42.4" height="0.0" fill="#2563eb" rx="3"/><text x="93.5" y="210.0" font-size="11" text-anchor="middle" fill="#1e293b">30.24</text><text x="93.5" y="242" font-size="11" text-anchor="middle" fill="#334155">Direct</text><rect x="149.3" y="215.0" width="42.4" height="0.0" fill="#2563eb" rx="3"/><text x="170.5" y="210.0" font-size="11" text-anchor="middle" fill="#1e293b">30.40</text><text x="170.5" y="242" font-size="11" text-anchor="middle" fill="#334155">2-way</text><rect x="226.3" y="215.0" width="42.4" height="0.0" fill="#2563eb" rx="3"/><text x="247.5" y="210.0" font-size="11" text-anchor="middle" fill="#1e293b">31.08</text><text x="247.5" y="242" font-size="11" text-anchor="middle" fill="#334155">4-way</text><rect x="303.3" y="215.0" width="42.4" height="0.0" fill="#2563eb" rx="3"/><text x="324.5" y="210.0" font-size="11" text-anchor="middle" fill="#1e293b">31.17</text><text x="324.5" y="242" font-size="11" text-anchor="middle" fill="#334155">8-way</text><rect x="380.3" y="215.0" width="42.4" height="0.0" fill="#2563eb" rx="3"/><text x="401.5" y="210.0" font-size="11" text-anchor="middle" fill="#1e293b">31.15</text><text x="401.5" y="242" font-size="11" text-anchor="middle" fill="#334155">Fully</text>
+    </svg>
+    <svg width="460" height="260" viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border:1px solid #d8dee6;border-radius:8px;">
+      <text x="230.0" y="18" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Figure 4: AMAT vs L1 Block Size</text>
+      <text x="230.0" y="33" font-size="11" text-anchor="middle"><tspan fill="#2563eb" font-weight="bold">■ AMAT (cycles)  </tspan></text>
+      <line x1="55" y1="40" x2="55" y2="215" stroke="#64748b"/>
+      <line x1="55" y1="215" x2="440" y2="215" stroke="#64748b"/>
+      <text x="14" y="127.5" font-size="11" text-anchor="middle" transform="rotate(-90 14,127.5)" fill="#475569">AMAT (cycles)</text>
+      <text x="55.0" y="242" font-size="11" text-anchor="middle" fill="#334155">16 B</text><text x="183.3" y="242" font-size="11" text-anchor="middle" fill="#334155">32 B</text><text x="311.7" y="242" font-size="11" text-anchor="middle" fill="#334155">64 B</text><text x="440.0" y="242" font-size="11" text-anchor="middle" fill="#334155">128 B</text>
+      <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="55.0,83.2 183.3,75.0 311.7,126.8 440.0,154.0"/><circle cx="55.0" cy="83.2" r="4" fill="#2563eb"/><text x="55.0" y="75.2" font-size="10.5" text-anchor="middle" fill="#2563eb">24.36</text><circle cx="183.3" cy="75.0" r="4" fill="#2563eb"/><text x="183.3" y="67.0" font-size="10.5" text-anchor="middle" fill="#2563eb">25.87</text><circle cx="311.7" cy="126.8" r="4" fill="#2563eb"/><text x="311.7" y="118.8" font-size="10.5" text-anchor="middle" fill="#2563eb">16.30</text><circle cx="440.0" cy="154.0" r="4" fill="#2563eb"/><text x="440.0" y="146.0" font-size="10.5" text-anchor="middle" fill="#2563eb">11.28</text>
+    </svg>
+    <svg width="460" height="260" viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border:1px solid #d8dee6;border-radius:8px;">
+      <text x="230.0" y="18" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Figure 5: Replacement Policy vs L1 Size</text>
+      <text x="230.0" y="33" font-size="11" text-anchor="middle"><tspan fill="#2563eb" font-weight="bold">■ LRU  </tspan> <tspan fill="#16a34a" font-weight="bold">■ FIFO  </tspan> <tspan fill="#dc2626" font-weight="bold">■ Random  </tspan></text>
+      <line x1="55" y1="40" x2="55" y2="215" stroke="#64748b"/>
+      <line x1="55" y1="215" x2="440" y2="215" stroke="#64748b"/>
+      <text x="14" y="127.5" font-size="11" text-anchor="middle" transform="rotate(-90 14,127.5)" fill="#475569">L1 Hit Ratio (%)</text>
+      <text x="55.0" y="242" font-size="11" text-anchor="middle" fill="#334155">8 KB</text><text x="247.5" y="242" font-size="11" text-anchor="middle" fill="#334155">16 KB</text><text x="440.0" y="242" font-size="11" text-anchor="middle" fill="#334155">32 KB</text>
+      <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="55.0,215.0 247.5,215.0 440.0,215.0"/><circle cx="55.0" cy="215.0" r="4" fill="#2563eb"/><text x="55.0" y="207.0" font-size="10.5" text-anchor="middle" fill="#2563eb">16.94</text><circle cx="247.5" cy="215.0" r="4" fill="#2563eb"/><text x="247.5" y="207.0" font-size="10.5" text-anchor="middle" fill="#2563eb">31.08</text><circle cx="440.0" cy="215.0" r="4" fill="#2563eb"/><text x="440.0" y="207.0" font-size="10.5" text-anchor="middle" fill="#2563eb">52.32</text><polyline fill="none" stroke="#16a34a" stroke-width="2.5" points="55.0,215.0 247.5,215.0 440.0,215.0"/><circle cx="55.0" cy="215.0" r="4" fill="#16a34a"/><text x="55.0" y="207.0" font-size="10.5" text-anchor="middle" fill="#16a34a">16.38</text><circle cx="247.5" cy="215.0" r="4" fill="#16a34a"/><text x="247.5" y="207.0" font-size="10.5" text-anchor="middle" fill="#16a34a">29.67</text><circle cx="440.0" cy="215.0" r="4" fill="#16a34a"/><text x="440.0" y="207.0" font-size="10.5" text-anchor="middle" fill="#16a34a">48.16</text><polyline fill="none" stroke="#dc2626" stroke-width="2.5" points="55.0,215.0 247.5,215.0 440.0,215.0"/><circle cx="55.0" cy="215.0" r="4" fill="#dc2626"/><text x="55.0" y="207.0" font-size="10.5" text-anchor="middle" fill="#dc2626">16.55</text><circle cx="247.5" cy="215.0" r="4" fill="#dc2626"/><text x="247.5" y="207.0" font-size="10.5" text-anchor="middle" fill="#dc2626">29.64</text><circle cx="440.0" cy="215.0" r="4" fill="#dc2626"/><text x="440.0" y="207.0" font-size="10.5" text-anchor="middle" fill="#dc2626">47.67</text>
+    </svg>
+    <svg width="460" height="260" viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg" style="background:#fff;border:1px solid #d8dee6;border-radius:8px;">
+      <text x="230.0" y="18" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">Figure 6: Speed-up vs Number of Threads</text>
+      <text x="230.0" y="33" font-size="11" text-anchor="middle"><tspan fill="#64748b" font-weight="bold">■ Ideal (Amdahl)  </tspan> <tspan fill="#2563eb" font-weight="bold">■ Simulated (Shared L2)  </tspan></text>
+      <line x1="55" y1="40" x2="55" y2="215" stroke="#64748b"/>
+      <line x1="55" y1="215" x2="440" y2="215" stroke="#64748b"/>
+      <text x="14" y="127.5" font-size="11" text-anchor="middle" transform="rotate(-90 14,127.5)" fill="#475569">Speed-up</text>
+      <text x="55.0" y="242" font-size="11" text-anchor="middle" fill="#334155">1T</text><text x="183.3" y="242" font-size="11" text-anchor="middle" fill="#334155">2T</text><text x="311.7" y="242" font-size="11" text-anchor="middle" fill="#334155">4T</text><text x="440.0" y="242" font-size="11" text-anchor="middle" fill="#334155">8T</text>
+      <polyline fill="none" stroke="#64748b" stroke-width="2.5" points="55.0,197.5 183.3,168.9 311.7,124.8 440.0,67.8"/><circle cx="55.0" cy="197.5" r="4" fill="#64748b"/><text x="55.0" y="189.5" font-size="10.5" text-anchor="middle" fill="#64748b">1.00</text><circle cx="183.3" cy="168.9" r="4" fill="#64748b"/><text x="183.3" y="160.9" font-size="10.5" text-anchor="middle" fill="#64748b">1.82</text><circle cx="311.7" cy="124.8" r="4" fill="#64748b"/><text x="311.7" y="116.8" font-size="10.5" text-anchor="middle" fill="#64748b">3.08</text><circle cx="440.0" cy="67.8" r="4" fill="#64748b"/><text x="440.0" y="59.8" font-size="10.5" text-anchor="middle" fill="#64748b">4.71</text><polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="55.0,197.5 183.3,169.6 311.7,128.5 440.0,80.6"/><circle cx="55.0" cy="197.5" r="4" fill="#2563eb"/><text x="55.0" y="189.5" font-size="10.5" text-anchor="middle" fill="#2563eb">1.00</text><circle cx="183.3" cy="169.6" r="4" fill="#2563eb"/><text x="183.3" y="161.6" font-size="10.5" text-anchor="middle" fill="#2563eb">1.80</text><circle cx="311.7" cy="128.5" r="4" fill="#2563eb"/><text x="311.7" y="120.5" font-size="10.5" text-anchor="middle" fill="#2563eb">2.97</text><circle cx="440.0" cy="80.6" r="4" fill="#2563eb"/><text x="440.0" y="72.6" font-size="10.5" text-anchor="middle" fill="#2563eb">4.34</text>
+    </svg></div>
+</body>
+</html>
